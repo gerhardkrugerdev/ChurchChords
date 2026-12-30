@@ -5,9 +5,10 @@ without internet; only getting a song from a link needs a connection.
 
 ## Install
 
-Install `ChurchChords.apk` (Android 10 or newer). Your phone or tablet will ask
-you to allow installing from that source. The APK is not stored in this
-repository: get it from whoever builds the app, or [build it](#build).
+Download `ChurchChords.apk` from the
+[latest release](https://github.com/gerhardkrugerdev/ChurchChords/releases/latest)
+on your phone or tablet (Android 10 or newer) and open it. You will be asked to
+allow installing from that source. You can also [build it](#build) yourself.
 
 The screen stays on while the app is open.
 
