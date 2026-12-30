@@ -12,6 +12,8 @@ allow installing from that source. You can also [build it](#build) yourself.
 
 The screen stays on while the app is open.
 
+Playing together needs a newer build than release 1.0.
+
 ## Adding songs
 
 **From PDF or Word files.** Tap **Import** and pick `.pdf` or `.docx` files.
@@ -69,6 +71,26 @@ replaces their copy of that set.
 
 **Save as PDF** makes a printable copy of the set.
 
+## Playing together
+
+A band session keeps everyone in one room on the same song, over Bluetooth. It
+needs no internet or Wi-Fi, and devices don't have to be paired.
+
+1. The leader opens a set in **Set builder** and taps **Start session**.
+2. Each band member taps **Session**, then **Join** next to the leader's name.
+
+Members get the set straight away and keep a copy. They see the leader's current
+song and key, and can't change the key. Capo, **Simple chords**, text size and
+scrolling are each member's own, and the capo is remembered for each song.
+
+A member who moves to another song stops following until they tap **Back to
+(leader)'s song**. **Exit**, tapped twice, leaves the session.
+
+Each device needs Church Chords, Android 10 or newer and Bluetooth switched on.
+Allow **Nearby devices** when asked (on Android 10 and 11, **Location**, which
+must also be switched on). Up to seven members can join, though some devices
+manage fewer. Anyone nearby with the app can join while a session is running.
+
 ## Keeping your songs
 
 Each device has its own library, and uninstalling the app removes it. Tap
@@ -99,6 +121,6 @@ can't update an app built elsewhere.
 
 - `web/` holds the app itself (HTML and JavaScript), packed into the APK.
 - `android/` is the Java wrapper that runs it and handles files, sharing,
-  printing and the microphone.
+  printing, the microphone and Bluetooth.
 - PDF files are read with [PDF.js](https://mozilla.github.io/pdf.js/); its
   licence is in `web/pdfjs-LICENSE.txt`.

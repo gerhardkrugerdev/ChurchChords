@@ -2,6 +2,8 @@ package com.churchchords.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothManager;
 import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -49,11 +51,15 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final int PICK_FILES = 1;
     private static final int USE_MIC = 2;
+    private static final int USE_BLUETOOTH = 3;
+    private static final int TURN_ON_BLUETOOTH = 4;
 
     private WebView web;
     private ValueCallback<Uri[]> picking;
     private PermissionRequest listening; // the tuner, waiting for the microphone to be allowed
     private boolean loaded;
+    private Session session; // the band session, once one has been asked for
+    private Runnable wanted; // what to do when Bluetooth has been allowed and switched on
     private String received; // a set file waiting for the page to be ready
 
     @Override
@@ -194,6 +200,19 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        if (request == USE_BLUETOOTH) {
+            Runnable then = wanted;
+            wanted = null;
+            if (then == null) return;
+            for (int result : results) {
+                if (result != PackageManager.PERMISSION_GRANTED) {
+                    sessionError("Allow Nearby devices (or Location) for Church Chords in Android settings.");
+                    return;
+                }
+            }
+            if (results.length > 0) withBluetooth(then);
+            return;
+        }
         if (request != USE_MIC || listening == null) return;
         if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
             listening.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
@@ -205,6 +224,14 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
+        if (request == TURN_ON_BLUETOOTH) {
+            Runnable then = wanted;
+            wanted = null;
+            if (then == null) return;
+            if (result == RESULT_OK) withBluetooth(then);
+            else sessionError("Bluetooth is off.");
+            return;
+        }
         if (request != PICK_FILES || picking == null) return;
         Uri[] chosen = null;
         if (result == RESULT_OK && data != null) {
@@ -220,7 +247,84 @@ public class MainActivity extends Activity {
         picking = null;
     }
 
+    /** Runs something once Bluetooth is allowed and on, asking for both if need be. */
+    private void withBluetooth(Runnable then) {
+        String[] needed = Build.VERSION.SDK_INT >= 31
+                ? new String[]{Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT,
+                        Manifest.permission.BLUETOOTH_ADVERTISE}
+                : new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION};
+        for (String permission : needed) {
+            if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                wanted = then;
+                requestPermissions(needed, USE_BLUETOOTH);
+                return;
+            }
+        }
+        BluetoothAdapter adapter = ((BluetoothManager) getSystemService(BLUETOOTH_SERVICE)).getAdapter();
+        if (adapter == null) {
+            sessionError("This device has no Bluetooth.");
+        } else if (!adapter.isEnabled()) {
+            wanted = then;
+            startActivityForResult(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE), TURN_ON_BLUETOOTH);
+        } else {
+            if (session == null) session = new Session(adapter, this::toPage);
+            then.run();
+        }
+    }
+
+    private void toPage(JSONObject event) {
+        runOnUiThread(() -> web.evaluateJavascript("sessionEvent(" + event + ")", null));
+    }
+
+    private void sessionError(String why) {
+        web.evaluateJavascript("sessionEvent({type:'error',text:" + JSONObject.quote(why) + "})", null);
+    }
+
+    /** Ends any session, and forgets one still waiting for Bluetooth. */
+    private void stopSession() {
+        wanted = null;
+        if (session != null) session.stop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        stopSession();
+        super.onDestroy();
+    }
+
     private class Bridge {
+        @JavascriptInterface
+        public String deviceName() {
+            return Build.MODEL;
+        }
+
+        @JavascriptInterface
+        public void sessionHost(String name) {
+            runOnUiThread(() -> withBluetooth(() -> session.host(name)));
+        }
+
+        @JavascriptInterface
+        public void sessionScan() {
+            runOnUiThread(() -> withBluetooth(() -> session.scan()));
+        }
+
+        @JavascriptInterface
+        public void sessionJoin(String address, int port) {
+            runOnUiThread(() -> withBluetooth(() -> session.join(address, port)));
+        }
+
+        @JavascriptInterface
+        public void sessionSend(String text) {
+            runOnUiThread(() -> {
+                if (session != null) session.send(text);
+            });
+        }
+
+        @JavascriptInterface
+        public void sessionStop() {
+            runOnUiThread(MainActivity.this::stopSession);
+        }
+
         /** Back up and Share: save to Downloads, and for Share also offer to send it. */
         @JavascriptInterface
         public boolean saveFile(String name, String text, boolean share) {

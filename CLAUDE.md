@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Church Chords is an offline Android app for a church band's guitar chord sheets: import song sheets (PDF or `.docx`) into a library, change key, simplify chords, set a capo, plan Sunday sets, and tune a guitar.
+Church Chords is an offline Android app for a church band's guitar chord sheets: import song sheets (PDF or `.docx`) into a library, change key, simplify chords, set a capo, plan Sunday sets, tune a guitar, and follow a band leader over Bluetooth.
 
 ## Commands
 
@@ -19,7 +19,7 @@ The build tools (JDK, SDK) live in `%LOCALAPPDATA%\ChurchChords-android-tools`.
 
 ## Architecture
 
-- `android/src/.../MainActivity.java` is a WebView wrapper that serves `web/` from inside the APK and does what a WebView can't: save and share files, print, pick files, handle Back, fetch a song page, and allow the microphone.
+- `android/src/.../MainActivity.java` is a WebView wrapper that serves `web/` from inside the APK and does what a WebView can't: save and share files, print, pick files, handle Back, fetch a song page, allow the microphone, and run band sessions (`Session.java`).
 - `web/index.html` is the application (CSS, markup, JS in one file); `web/docx.js` reads Word files. `pdf.min.js` and `pdf.worker.min.js` are vendored PDF.js. The app must keep working without internet, so don't add CDN dependencies.
 - The page and Java call each other (`window.Android.saveFile`/`print`/`fetchPage`; `goBack()`, `openShared()`, `pageFetched()`); keep both sides in step.
 - Files are served at `https://appassets.androidplatform.net/`. Changing that origin loses saved libraries, as does a new signing key (`android/signing.keystore`, keep it private).
@@ -41,13 +41,17 @@ The header skip list in `parse` (`VERWERK`, `LOFPRYSING`, `Musiek:` and so on) a
 
 `web/tuner.js` detects pitch (YIN) from the microphone. In `MainActivity`, `Chooser.onPermissionRequest` grants audio capture to the app's own page only.
 
+## Band session
+
+`web/session.js` holds the logic and `Session.java` the Bluetooth (BLE advertisement with the L2CAP port and leader name, then unpaired L2CAP with length-prefixed JSON, leader to members only). Messages are `{t:'set',set,songs,at}`, `{t:'at',at}` and `{t:'end'}`; page and Java talk through `Android.session*` and `sessionEvent()`. The set carries the leader's key shifts but no capo: each member's capo, chord level and speed are in `mine`, keyed by song title. Received data is untrusted. Testing Java changes end to end needs two Android devices.
+
 ## UI modes
 
 Tablet-first and touch operated: keep targets large. `render` redraws everything from state. `tab` (`songs`/`sets`) selects the mode, `detail` opens a song over a list, and `body.play` is Play mode; CSS classes on `body` decide which panes show. The song list pane is shared by Songs and Set builder.
 
 ## Persistence and sharing
 
-The library lives in `localStorage` under `chords` as `{songs, cur, size, sets, tab, setId, pos}`; a song is `{id, title, key, rows, shift, capo, level}`, a set is `{id, name, date, items: [{id, shift, capo, level}]}`.
+The library lives in `localStorage` under `chords` as `{songs, cur, size, sets, tab, setId, pos, mine, me}`; a song is `{id, title, key, rows, shift, capo, level}`, a set is `{id, name, date, items: [{id, shift, capo, level}]}`.
 
 - Keep changes to this shape compatible with already saved libraries (the first version had no ids or sets).
 - Each phone or tablet has its own library. Set files and backups (same JSON format, `importData`) are how data moves.

@@ -43,7 +43,7 @@ if ($Debug) { $link += '--debug-mode' }
 Invoke-Tool "$bt\aapt2.exe" compile --dir "$out\res" -o "$out\res.zip"
 Invoke-Tool "$bt\aapt2.exe" @link "$out\res.zip"
 Invoke-Tool "$jdk\javac.exe" -nowarn -source 11 -target 11 -classpath $android -d "$out\classes" `
-    "$here\src\com\churchchords\app\MainActivity.java"
+    (Get-ChildItem "$here\src" -Recurse -Filter *.java).FullName
 $classes = (Get-ChildItem "$out\classes" -Recurse -Filter *.class).FullName
 Invoke-Tool "$jdk\java.exe" -cp "$bt\lib\d8.jar" com.android.tools.r8.D8 --release --min-api 29 --lib $android --output "$out\dex" @classes
 # assets are added with jar: aapt2 -A on Windows stores sub-folders with backslashes, which Android cannot open
