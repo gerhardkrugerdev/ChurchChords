@@ -63,7 +63,7 @@ Tablet-first and touch operated: keep targets large. `render` redraws everything
 
 ## Persistence and sharing
 
-The library lives in `localStorage` under `chords` as `{songs, cur, size, sets, tab, setId, pos, mine, me}`; a song is `{id, title, key, rows, shift, capo, level, speed}`, a set is `{id, name, date, items: [{id, shift, capo, level, speed}]}`; `rows` are `{sec}` headings or `{l, c: [[charIndex, chord]]}` lines. `speed` is the per-song auto-scroll speed.
+The library lives in `localStorage` under `chords` as `{songs, cur, size, sets, tab, setId, pos, mine, me, theme}`; a song is `{id, title, key, rows, shift, capo, level, speed}`, a set is `{id, name, date, items: [{id, shift, capo, level, speed}]}`; `rows` are `{sec}` headings or `{l, c: [[charIndex, chord]]}` lines. `speed` is the per-song auto-scroll speed. `theme` is `''` (follow the device), `light` or `dark`, set in Settings and not part of backups.
 
 - Keep changes to this shape compatible with already saved libraries (the first version had no ids or sets).
 - `settings()` and `goodRow()` filter imported data, so a new field is silently dropped from set files, backups and band sessions until it is added there; check `addToSet`, `storeSong`, `broadcast` and `takeSet` too.

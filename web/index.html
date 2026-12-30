@@ -5,9 +5,9 @@
 <meta name="theme-color" content="#12324d">
 <meta name="claude:search" content="A guitar chord sheet tool. Load a weekly song PDF, pick a song, change its key, simplify the chords and get a capo version. Plain readable sheet with red chords; a chord transposer and capo calculator.">
 <style>
-:root{color-scheme:light;--bg:#f1f4f7;--card:#fff;--ink:#17212b;--mute:#5d6b78;--chord:#c4121f;--head:#0b5c9e;--line:#dbe2e8;--soft:#e3eff9;--nav:#12324d;--danger:#b3261e;--on-danger:#fff;--good:#14803c;--top:64px;--tabs:76px}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d141b;--card:#16212b;--ink:#edf2f6;--mute:#9babb9;--chord:#ff7d77;--head:#74bef5;--line:#2b3a47;--soft:#203140;--nav:#0a1d2e;--danger:#f2b8b5;--on-danger:#601410;--good:#6fdc9a}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0d141b;--card:#16212b;--ink:#edf2f6;--mute:#9babb9;--chord:#ff7d77;--head:#74bef5;--line:#2b3a47;--soft:#203140;--nav:#0a1d2e;--danger:#f2b8b5;--on-danger:#601410;--good:#6fdc9a}
+:root{color-scheme:light;--bg:#f1f4f7;--card:#fff;--ink:#17212b;--mute:#5d6b78;--chord:#c4121f;--head:#0b5c9e;--line:#dbe2e8;--soft:#e3eff9;--nav:#12324d;--danger:#b3261e;--on-danger:#fff;--good:#14803c;--navbtn:#fff;--navbtn-ink:#12324d;--top:64px;--tabs:76px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d141b;--card:#16212b;--ink:#edf2f6;--mute:#9babb9;--chord:#ff7d77;--head:#74bef5;--line:#2b3a47;--soft:#203140;--nav:#0a1d2e;--danger:#f2b8b5;--on-danger:#601410;--good:#6fdc9a;--navbtn:#203140;--navbtn-ink:#edf2f6}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d141b;--card:#16212b;--ink:#edf2f6;--mute:#9babb9;--chord:#ff7d77;--head:#74bef5;--line:#2b3a47;--soft:#203140;--nav:#0a1d2e;--danger:#f2b8b5;--on-danger:#601410;--good:#6fdc9a;--navbtn:#203140;--navbtn-ink:#edf2f6}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;overscroll-behavior-x:none}
 body{background:var(--bg);color:var(--ink);font:17px/1.35 "Segoe UI",system-ui,sans-serif;padding-bottom:var(--tabs)}
@@ -20,13 +20,13 @@ button[aria-pressed=true]{background:var(--soft);border-color:var(--head);color:
 input{width:100%}select{max-width:100%}
 header{display:flex;align-items:center;gap:10px;height:var(--top);padding:0 12px;background:var(--nav);color:#fff}
 h1{margin:0;font-size:1.2rem;flex:1;white-space:nowrap}
-header button,header .file{min-height:44px;background:#fff;color:#12324d;font-weight:600;white-space:nowrap}
+header button,header .file{min-height:44px;background:var(--navbtn);color:var(--navbtn-ink);font-weight:600;white-space:nowrap}
 .file{display:flex;align-items:center}#pdf,#photoCam,#photoPick{position:absolute;opacity:0;width:1px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabs) + 10px);z-index:5;display:flex;gap:10px;align-items:center;width:max-content;max-width:94vw;padding:8px 8px 8px 16px;border-radius:14px;background:var(--nav);color:#fff;box-shadow:0 4px 18px #0006}
 #toast:has(#msg:empty){display:none}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;height:var(--tabs);display:flex;gap:8px;padding:8px;background:var(--nav)}
 #tabs button{flex:1;border:0;background:transparent;color:#fff;font-weight:600;font-size:1.1rem}
-#tabs button[aria-pressed=true]{background:#fff;color:#12324d}
+#tabs button[aria-pressed=true]{background:var(--navbtn);color:var(--navbtn-ink)}
 main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;padding:12px;height:calc(100vh - var(--top) - var(--tabs));height:calc(100dvh - var(--top) - var(--tabs))}
 body.sets main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 body.sets.detail main{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
@@ -112,8 +112,8 @@ body:not(.play) #joined{display:none}body.play #joined:not([hidden])~main #playh
 #strings{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
 #strings button{min-width:0;min-height:64px;padding:0;font-size:1.4rem;font-weight:700}
 #strings button.near{border:3px solid var(--head)}
-#tuner.good #note,#tuner.good #tuneSay{color:#14803c}#tuner.good #needle{background:#14803c}
-@media print{html,body{background:#fff!important;padding:0}:root:not(#x){color-scheme:light;--card:#fff;--ink:#000;--chord:#b00;--head:#000;--soft:#fff;--line:#bbb;--bg:#fff}
+#tuner.good #note,#tuner.good #tuneSay{color:var(--good)}#tuner.good #needle{background:var(--good)}
+@media print{html,body{background:#fff!important;padding:0}:root:not(#x){color-scheme:light;--card:#fff;--ink:#000;--mute:#555;--chord:#b00;--head:#000;--soft:#fff;--line:#bbb;--bg:#fff}
 header,#tabs,#toast,#speedbar,#libPane,#setPane,#back,.bar,#playbar,#playhead{display:none!important}
 main,body.sets main,body.sets.detail main{display:block;height:auto;padding:0}#preview{display:block!important;overflow:visible}#sheet{border:0;padding:0}
 body.printset main{display:none!important}body.printset #print{display:block}
@@ -174,6 +174,9 @@ body.printset main{display:none!important}body.printset #print{display:block}
 </dialog>
 <dialog id="settingsDlg" aria-label="Settings">
 <h3>Settings</h3>
+<h3>Appearance</h3>
+<div class="acts" id="looks" role="group" aria-label="Appearance"><button data-look="">Same as device</button><button data-look="light">Light</button><button data-look="dark">Dark</button></div>
+<h3>Backup</h3>
 <p id="settingsSay">Back up saves a copy of all your songs and sets to Downloads.</p>
 <div class="acts"><button id="backup"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg> Back up</button></div>
 <h3>Help</h3>
@@ -228,11 +231,12 @@ const num=n=>(SH.indexOf(n)+1||FL.indexOf(n)+1)-1;
 const name=(n,k)=>([1,3,5,8,10].includes(k)?FL:SH)[(n%12+12)%12];
 let songs=[],cur=0,size=17,sets=[],tab='songs',setId='',pos=0;
 let mine={},me=''; // in a session: my capo, chord level and speed per song title, and my name
+let theme=''; // 'light' or 'dark'; empty follows the device
 let live=null; // a band session, see session.js
-try{const d=JSON.parse(localStorage.getItem('chords'));if(d){songs=d.songs;cur=d.cur;size=d.size;sets=d.sets||[];tab=d.tab||tab;setId=d.setId||'';pos=d.pos||0;mine=d.mine||{};me=d.me||''}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem('chords'));if(d){songs=d.songs;cur=d.cur;size=d.size;sets=d.sets||[];tab=d.tab||tab;setId=d.setId||'';pos=d.pos||0;mine=d.mine||{};me=d.me||'';theme=d.theme||''}}catch(e){}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 songs.forEach(s=>s.id||=uid()); // libraries saved by the first version have no ids
-const save=()=>{try{localStorage.setItem('chords',JSON.stringify({songs,cur,size,sets,tab,setId,pos,mine,me}))}catch(e){$('msg').textContent='Could not save: storage is full or blocked. Use Back up now.'}};
+const save=()=>{try{localStorage.setItem('chords',JSON.stringify({songs,cur,size,sets,tab,setId,pos,mine,me,theme}))}catch(e){$('msg').textContent='Could not save: storage is full or blocked. Use Back up now.'}};
 const byId=id=>songs.find(s=>s.id===id);
 const curSet=()=>sets.find(s=>s.id===setId)||sets[0];
 const following=()=>live?.role==='join'&&!!live.set;
@@ -664,6 +668,12 @@ $('settingsBtn').onclick=()=>{
  $('appVersion').textContent=window.Android?`Version ${Android.appVersion()}`:'Development build'; // the APK's version name, yyyy.MM.dd.xx
  $('settingsDlg').showModal();
 };
+function paintTheme(){
+ document.documentElement.dataset.theme=theme;
+ for(const b of $('looks').children)b.setAttribute('aria-pressed',b.dataset.look===theme);
+}
+for(const b of $('looks').children)b.onclick=()=>{theme=b.dataset.look;save();paintTheme()};
+paintTheme();
 $('helpBtn').onclick=()=>$('helpDlg').showModal();
 $('closeHelp').onclick=()=>$('helpDlg').close();
 $('closeSettings').onclick=()=>$('settingsDlg').close();
