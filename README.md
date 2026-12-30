@@ -25,8 +25,16 @@ Playing together needs a newer build than release 1.0.
   saved as `.docx` first.
 
 **One at a time.** Tap **Add song**, then either paste chords (on the line above
-the words) or paste an Ultimate Guitar link and tap **Get**. Check the preview
-and save.
+the words), paste an Ultimate Guitar link and tap **Get**, or photograph a
+sheet. Check the preview and save.
+
+**From a photo (beta).** In **Add song**, tap **Take photo** (or **Photo from gallery**)
+and choose the language. The app reads the page without internet and puts the
+chords over the words in the box, where you correct it. It makes mistakes, so
+compare each line with the sheet, chords especially. This feature is still
+beta and is marked that way in the app. Lay the sheet flat, in good
+light, one song at a time, with the page filling the picture. The photo from the
+camera is not kept.
 
 Make sure your church's song licence covers the copies you add.
 

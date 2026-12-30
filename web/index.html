@@ -20,7 +20,7 @@ input{width:100%}select{max-width:100%}
 header{display:flex;align-items:center;gap:10px;height:var(--top);padding:0 12px;background:var(--nav);color:#fff}
 h1{margin:0;font-size:1.2rem;flex:1;white-space:nowrap}
 header button,header .file{min-height:44px;background:#fff;color:#12324d;font-weight:600;white-space:nowrap}
-.file{display:flex;align-items:center}#pdf{position:absolute;opacity:0;width:1px}
+.file{display:flex;align-items:center}#pdf,#photoCam,#photoPick{position:absolute;opacity:0;width:1px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabs) + 10px);z-index:5;display:flex;gap:10px;align-items:center;width:max-content;max-width:94vw;padding:8px 8px 8px 16px;border-radius:14px;background:var(--nav);color:#fff;box-shadow:0 4px 18px #0006}
 #toast:has(#msg:empty){display:none}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;height:var(--tabs);display:flex;gap:8px;padding:8px;background:var(--nav)}
@@ -49,6 +49,7 @@ h3{margin:0 0 8px;font-size:1rem;color:var(--mute)}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.bar>div{display:flex;gap:4px}
 #sheet{font-size:var(--fs,19px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;overflow-x:auto}
 #sheet h2{margin:0;color:var(--head);font-size:1.5em}
+.beta{align-self:center;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--head);font-size:.75em;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .info{display:inline-block;margin:8px 0 14px;padding:3px 12px;border-radius:99px;background:var(--soft);font-size:.85em}
 .row{display:flex;flex-wrap:wrap;align-items:flex-end;margin-bottom:4px}
 .w{display:inline-flex;white-space:pre}.s{display:flex;flex-direction:column;justify-content:flex-end}
@@ -115,7 +116,7 @@ main,body.sets main,body.sets.detail main{display:block;height:auto;padding:0}#p
 body.printset main{display:none!important}body.printset #print{display:block}
 #print h2{margin:0 0 4px;font-size:1.5em}.page{break-before:page;font-size:var(--fs,19px)}.row{break-inside:avoid}.sec{break-after:avoid}}
 </style></head><body>
-<svg hidden xmlns="http://www.w3.org/2000/svg"><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M3 20a6 6 0 0 1 12 0M16 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500A6 6 0 0 1 21 20"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h11M3 12h11M3 18h7"/><circle cx="17" cy="17" r="3"/><path d="M20 17V6l2 2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7M10 11v6m4-6v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.500h4.500"/></symbol><symbol id="i-tuner" viewBox="0 0 24 24"><path d="M8 3v7a4 4 0 0 0 8 0V3M12 14v7"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol></svg>
+<svg hidden xmlns="http://www.w3.org/2000/svg"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M3 20a6 6 0 0 1 12 0M16 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500A6 6 0 0 1 21 20"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h11M3 12h11M3 18h7"/><circle cx="17" cy="17" r="3"/><path d="M20 17V6l2 2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7M10 11v6m4-6v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.500h4.500"/></symbol><symbol id="i-tuner" viewBox="0 0 24 24"><path d="M8 3v7a4 4 0 0 0 8 0V3M12 14v7"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol></svg>
 <header><h1><svg class="i" aria-hidden="true"><use href="#i-music"/></svg> <span>Church Chords</span></h1>
 <button id="sessionBtn" hidden><svg class="i" aria-hidden="true"><use href="#i-share"/></svg> <span id="sessionLabel">Session</span></button>
 <button id="addSong"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Add song</button>
@@ -156,6 +157,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <div id="toast" role="status"><span id="msg"></span><button id="asSet" hidden>Save as Sunday set</button><button id="closeToast" aria-label="Close message"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
 <dialog id="addDlg" aria-label="Add song">
 <div class="fields"><input id="link" type="url" placeholder="Ultimate Guitar link" aria-label="Song link"><button id="getLink">Get</button></div>
+<div class="acts"><span class="beta" title="Reading photos is new and often wrong. Check every line.">Beta</span><label class="file"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg> Take photo<input id="photoCam" type="file" accept="image/*" capture="environment"></label><label class="file"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg> Photo from gallery<input id="photoPick" type="file" accept="image/*"></label><select id="ocrLang" aria-label="Language of the photo"><option value="eng+afr">English + Afrikaans</option><option value="eng">English</option><option value="afr">Afrikaans</option></select></div>
 <input id="newTitle" placeholder="Song title" aria-label="Song title">
 <textarea id="newText" rows="9" spellcheck="false" autocapitalize="off" placeholder="Or paste here: chords on the line above the words" aria-label="Chords and words"></textarea>
 <div class="acts"><select id="newKey" aria-label="Key the chords are written in"></select><select id="newCapo" aria-label="Capo"></select></div>
@@ -178,6 +180,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 </dialog>
 <div id="print"></div>
 <script src="pdf.min.js"></script>
+<script src="ocr/tesseract.min.js"></script>
 <script src="pdf.worker.min.js"></script>
 <script src="docx.js"></script>
 <script>
@@ -692,5 +695,6 @@ render();
 
 </script>
 <script src="add.js"></script>
+<script src="ocr.js"></script>
 <script src="tuner.js"></script>
 <script src="session.js"></script></body></html>

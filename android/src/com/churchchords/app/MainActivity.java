@@ -53,9 +53,11 @@ public class MainActivity extends Activity {
     private static final int USE_MIC = 2;
     private static final int USE_BLUETOOTH = 3;
     private static final int TURN_ON_BLUETOOTH = 4;
+    private static final int TAKE_PHOTO = 5;
 
     private WebView web;
     private ValueCallback<Uri[]> picking;
+    private Uri photo; // the picture the camera is taking (or took), until the page has read it
     private PermissionRequest listening; // the tuner, waiting for the microphone to be allowed
     private boolean loaded;
     private Session session; // the band session, once one has been asked for
@@ -189,13 +191,52 @@ public class MainActivity extends Activity {
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
             if (picking != null) picking.onReceiveValue(null);
             picking = callback;
+            discardPhoto();
+            boolean pictures = params.getAcceptTypes().length > 0;
+            for (String type : params.getAcceptTypes()) pictures &= type.startsWith("image/");
+            if (pictures && params.isCaptureEnabled() && takePhoto()) return true;
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("*/*")
-                    .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    .setType(pictures ? "image/*" : "*/*")
+                    .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, !pictures);
             startActivityForResult(intent, PICK_FILES);
             return true;
         }
+    }
+
+    /**
+     * Opens the camera app to photograph a chord sheet. The camera app (not this one) holds the
+     * camera permission; it writes the picture to a new entry in Pictures, which discardPhoto removes.
+     * Returns false when there is no camera app, so the caller can offer the gallery instead.
+     */
+    private boolean takePhoto() {
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.Images.Media.DISPLAY_NAME, "chord-sheet-" + System.currentTimeMillis() + ".jpg");
+        values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+        values.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Church Chords");
+        photo = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+        if (photo == null) return false;
+        Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                .putExtra(MediaStore.EXTRA_OUTPUT, photo)
+                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivityForResult(intent, TAKE_PHOTO);
+            return true;
+        } catch (android.content.ActivityNotFoundException e) {
+            discardPhoto();
+            return false;
+        }
+    }
+
+    /** Removes the picture takePhoto made. Pictures chosen from the gallery are never touched. */
+    private void discardPhoto() {
+        if (photo == null) return;
+        try {
+            getContentResolver().delete(photo, null, null);
+        } catch (RuntimeException e) {
+            // already gone
+        }
+        photo = null;
     }
 
     @Override
@@ -230,6 +271,15 @@ public class MainActivity extends Activity {
             if (then == null) return;
             if (result == RESULT_OK) withBluetooth(then);
             else sessionError("Bluetooth is off.");
+            return;
+        }
+        if (request == TAKE_PHOTO) {
+            if (picking == null) return;
+            Uri[] taken = null;
+            if (result == RESULT_OK && photo != null) taken = new Uri[]{photo};
+            else discardPhoto(); // cancelled: drop the empty entry
+            picking.onReceiveValue(taken);
+            picking = null;
             return;
         }
         if (request != PICK_FILES || picking == null) return;
@@ -296,6 +346,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String deviceName() {
             return Build.MODEL;
+        }
+
+        /** The page has read the photo it was given: take the camera's copy out of the gallery. */
+        @JavascriptInterface
+        public void discardPhoto() {
+            runOnUiThread(MainActivity.this::discardPhoto);
         }
 
         @JavascriptInterface

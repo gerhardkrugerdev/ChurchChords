@@ -15,13 +15,15 @@ powershell -ExecutionPolicy Bypass -File android\build.ps1          # writes Chu
 powershell -ExecutionPolicy Bypass -File android\build.ps1 -Debug   # allows DevTools over adb
 ```
 
-The build tools (JDK, SDK) live in `%LOCALAPPDATA%\ChurchChords-android-tools`.
+The build tools (JDK, SDK) live in `%LOCALAPPDATA%\ChurchChords-android-tools` (`jdk`, `sdk`, `cli`); the script expects them there and does not install them. It copies `web/` into the APK's assets, so any change under `web/` or `android/` needs a rebuild. The version code is minutes since 2026-01-01, so each build installs over the previous one as long as it is signed with the same key. Min SDK is 29 (Android 10).
+
+The page guards `window.Android`, so layout and logic work can be tried by serving `web/` from a local HTTP server; saving, printing, song-page fetching, Back handling and band sessions only work in the APK.
 
 ## Architecture
 
 - `android/src/.../MainActivity.java` is a WebView wrapper that serves `web/` from inside the APK and does what a WebView can't: save and share files, print, pick files, handle Back, fetch a song page, allow the microphone, and run band sessions (`Session.java`).
 - `web/index.html` is the application (CSS, markup, JS in one file); `web/docx.js` reads Word files. `pdf.min.js` and `pdf.worker.min.js` are vendored PDF.js. The app must keep working without internet, so don't add CDN dependencies.
-- The page and Java call each other (`window.Android.saveFile`/`print`/`fetchPage`; `goBack()`, `openShared()`, `pageFetched()`); keep both sides in step.
+- The page and Java call each other (`window.Android.saveFile`/`print`/`fetchPage`/`discardPhoto`; `goBack()`, `openShared()`, `pageFetched()`); keep both sides in step. The scripts are plain `<script>`s sharing one global scope, so a new top-level name must not clash with one in another file (a duplicate `let`/`const`/`function` stops the later file from running at all).
 - Files are served at `https://appassets.androidplatform.net/`. Changing that origin loses saved libraries, as does a new signing key (`android/signing.keystore`, keep it private).
 
 ### Song pipeline in `index.html`
@@ -36,6 +38,14 @@ The header skip list in `parse` (`VERWERK`, `LOFPRYSING`, `Musiek:` and so on) a
 ## Add song
 
 `web/add.js` turns pasted text into a song (column position = chord position) and reads Ultimate Guitar pages (the `.js-store` `data-content` JSON; its tonality is the key of the written shapes). Stored chords are sounding, so capo songs are moved up and keep `capo`. Fetching goes through `Bridge.fetchPage` in `MainActivity`, which allows only https on that one host; keep it locked to it.
+
+## Photo import (beta)
+
+Shown to users as **Beta** (a pill in the Add song dialog, and in the README and the result note) because Tesseract reads chords poorly; keep that label until the accuracy is better. `web/ocr.js` fills the Add song box from a photo of a chord sheet. Tesseract.js, its three LSTM core builds (the worker picks one by CPU features), the English and Afrikaans models and licences are vendored in `web/ocr/` (16 MB in the repo, about 10 MB in the APK); everything loads from the app, never a CDN. `ocrLines` turns Tesseract's per-letter boxes into the same `{t, xs}` lines as `readLines`; `sheetText` then builds pasted-style text with each chord placed at the index of the letter it sits over, so `textSong` does the rest. Keep OCR repairs the same length as the text they replace, or the x positions go out of step. A new worker is made and terminated for every photo to give its memory back.
+
+In `MainActivity`, `onShowFileChooser` sends an image input with `capture` to the system camera app (`takePhoto`, which writes to a new MediaStore entry, so the app needs no camera permission) and an image-only input to the gallery. The page calls `Android.discardPhoto()` once it has read the picture, which deletes only the camera's own copy.
+
+To try it without a device: serve `web/` over HTTP, open the Add song dialog in a desktop browser and put a photo in the gallery input. The OCR itself runs the same there; only the camera and the WebView's loading of the worker are Android-only.
 
 ## Tuner
 
