@@ -1,0 +1,103 @@
+# Church Chords
+
+Guitar chord sheets for a church band, on Android tablets and phones. It works
+without internet; only getting a song from a link needs a connection.
+
+## Install
+
+Install `ChurchChords.apk` (Android 10 or newer). Your phone or tablet will ask
+you to allow installing from that source. The APK is not stored in this
+repository: get it from whoever builds the app, or [build it](#build).
+
+The screen stays on while the app is open.
+
+## Adding songs
+
+**From PDF or Word files.** Tap **Import** and pick `.pdf` or `.docx` files.
+
+- Start each song title with `*` to hold several songs in one file. A file with
+  no `*` is taken as one song, named after the file.
+- After importing, **Save as Sunday set** turns those songs into a set.
+- Scanned pages have no text and can't be read. Old `.doc` files need to be
+  saved as `.docx` first.
+
+**One at a time.** Tap **Add song**, then either paste chords (on the line above
+the words) or paste an Ultimate Guitar link and tap **Get**. Check the preview
+and save.
+
+Make sure your church's song licence covers the copies you add.
+
+## The tabs
+
+| Tab | What it does |
+| --- | --- |
+| **Songs** | Search by title or words. **+ Add** puts a song in the set. |
+| **Set builder** | Make a set for a date, add songs, change their order and key. Keys chosen here belong to that set only. |
+| **Play** | Full-screen chart with large buttons. |
+| **Tuner** | Guitar tuner using the microphone. |
+
+### Changing a song
+
+Open a song to change its key, set a capo (**Easiest** picks one for you), show
+**Simple chords**, or make the text bigger or smaller. **Reset** goes back to
+the original.
+
+### Play mode
+
+- **Previous** and **Next**, or a swipe left or right, change song.
+- **Up** and **Down** move through the song.
+- **Auto** scrolls by itself. Use **-** and **+** for the speed, which is
+  remembered for each song. A finger resting on the chart holds it still.
+- **Key** shows the key, capo, text size and tuner controls.
+
+### Tuner
+
+Allow the microphone when asked, then pluck one string. The tuner picks the
+nearest of the six strings and says whether to tighten or loosen it. Tap a
+string to tune only that one, or **Any note** for other tunings. Nothing is
+recorded or sent anywhere.
+
+## Sharing a set
+
+In **Set builder**, tap **Share set** and choose WhatsApp or another app. The
+other person taps the file and opens it with Church Chords, or picks it with
+**Import**.
+
+Songs they already have are kept as they are. Sending the same set again
+replaces their copy of that set.
+
+**Save as PDF** makes a printable copy of the set.
+
+## Keeping your songs
+
+Each device has its own library, and uninstalling the app removes it. Tap
+**Back up** now and then to save a copy to Downloads; **Import** restores it.
+
+## Build
+
+There is no Gradle. `android/build.ps1` runs on Windows and needs these under
+`%LOCALAPPDATA%\ChurchChords-android-tools`:
+
+| Folder | Contents |
+| --- | --- |
+| `jdk\<jdk folder>` | JDK 17 |
+| `sdk\build-tools-35.0.0\<folder>` | Android build tools 35.0.0 |
+| `sdk\platforms-android-35\<folder>` | Android 35 platform (`android.jar`) |
+
+```powershell
+powershell -ExecutionPolicy Bypass -File android\build.ps1          # writes ChurchChords.apk
+powershell -ExecutionPolicy Bypass -File android\build.ps1 -Debug   # allows DevTools over adb
+```
+
+The first build creates `android/signing.keystore` and
+`android/signing-password.txt`. Keep both safe and private: updates only install
+over an app signed with the same key. A fresh clone makes a new key, so its APK
+can't update an app built elsewhere.
+
+## Code
+
+- `web/` holds the app itself (HTML and JavaScript), packed into the APK.
+- `android/` is the Java wrapper that runs it and handles files, sharing,
+  printing and the microphone.
+- PDF files are read with [PDF.js](https://mozilla.github.io/pdf.js/); its
+  licence is in `web/pdfjs-LICENSE.txt`.

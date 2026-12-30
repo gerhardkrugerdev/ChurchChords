@@ -2,10 +2,6 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Church Chords</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-180.png">
-<link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#12324d">
 <meta name="claude:search" content="A guitar chord sheet tool. Load a weekly song PDF, pick a song, change its key, simplify the chords and get a capo version. Plain readable sheet with red chords; a chord transposer and capo calculator.">
 <style>
@@ -61,7 +57,6 @@ h3{margin:0 0 8px;font-size:1rem;color:var(--mute)}
 #sheet .tight .s,#newPreview .tight .s{position:relative;padding-top:1.65em}#sheet .tight .c,#newPreview .tight .c{position:absolute;top:0;left:0;white-space:nowrap}
 .sec{font-size:.8em;font-weight:700;color:var(--head);margin:20px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
 .empty{color:var(--mute);padding:12px}
-#awake{margin-top:8px;font-size:.8rem;color:var(--mute);text-align:center}
 /* narrow (tablet held upright, phones): one column, a song opens over the list */
 @media(max-width:899px){
  main,body.sets main,body.sets.detail main{display:flex;flex-direction:column;height:auto}section{overflow:visible;margin-bottom:16px}
@@ -72,7 +67,7 @@ h3{margin:0 0 8px;font-size:1rem;color:var(--mute)}
 @media(max-width:500px){body{font-size:15px}header{gap:6px}h1{font-size:1rem}header button,header .file{padding:6px 10px}main{padding:8px}.ctl{flex-wrap:wrap}}
 #playbar,#playhead{display:none}
 body.play{padding-bottom:0}
-body.play header,body.play #tabs,body.play #libPane,body.play #setPane,body.play #back,body.play #awake,body.play .edit{display:none!important}
+body.play header,body.play #tabs,body.play #libPane,body.play #setPane,body.play #back,body.play .edit{display:none!important}
 body.play main{display:block;height:auto;max-width:64rem;margin:auto;padding:8px 8px calc(96px + env(safe-area-inset-bottom,0px))}
 body.play #preview{display:block!important;overflow:visible}
 body.play #bar{display:none}body.play.tools #bar{display:flex}
@@ -109,7 +104,7 @@ body.play.scrolling main{padding-bottom:calc(180px + env(safe-area-inset-bottom,
 #strings button.near{border:3px solid var(--head)}
 #tuner.good #note,#tuner.good #tuneSay{color:#14803c}#tuner.good #needle{background:#14803c}
 @media print{html,body{background:#fff!important;padding:0}:root:not(#x){color-scheme:light;--card:#fff;--ink:#000;--chord:#b00;--head:#000;--soft:#fff;--line:#bbb;--bg:#fff}
-header,#tabs,#toast,#speedbar,#libPane,#setPane,#back,.bar,#awake,#playbar,#playhead{display:none!important}
+header,#tabs,#toast,#speedbar,#libPane,#setPane,#back,.bar,#playbar,#playhead{display:none!important}
 main,body.sets main,body.sets.detail main{display:block;height:auto;padding:0}#preview{display:block!important;overflow:visible}#sheet{border:0;padding:0}
 body.printset main{display:none!important}body.printset #print{display:block}
 #print h2{margin:0 0 4px;font-size:1.5em}.page{break-before:page;font-size:var(--fs,19px)}.row{break-inside:avoid}.sec{break-after:avoid}}
@@ -145,7 +140,6 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <div class="edit"><button id="reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg> Reset</button><button id="del"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg> <span id="delLabel">Remove</span></button></div>
 </div>
 <div id="sheet"></div>
-<div id="awake"></div>
 </section>
 </main>
 <nav id="tabs"><button id="tabSongs"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Songs</button><button id="tabSets"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Set builder</button><button id="tabPlay"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play</button><button id="tabTuner"><svg class="i" aria-hidden="true"><use href="#i-tuner"/></svg>Tuner</button></nav>
@@ -667,20 +661,6 @@ $('pdf').onchange=async e=>{
 };
 render();
 
-// Keep the screen on. The browser drops the lock when the app is hidden, so ask again on return.
-let lock;
-async function stayAwake(){
- const say=t=>$('awake').textContent=t;
- if(window.Android)return say('Screen stays on while the app is open.');
- if(!('wakeLock' in navigator))return say('This screen can still dim or lock here. Open the app over https, or set the device auto-lock to Never.');
- if(document.visibilityState!=='visible'||lock&&!lock.released)return;
- try{lock=await navigator.wakeLock.request('screen');say('Screen stays on while the app is open.');lock.onrelease=()=>say('')}
- catch(e){say('The screen may dim (low battery mode can cause this). Tap the page to try again.')}
-}
-document.addEventListener('visibilitychange',stayAwake);
-document.addEventListener('click',stayAwake);
-stayAwake();
-if('serviceWorker' in navigator&&!window.Android)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <script src="add.js"></script>
 <script src="tuner.js"></script></body></html>

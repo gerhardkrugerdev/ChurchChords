@@ -51,14 +51,9 @@ function pageSong(html){
 let fetched; // waiting for the Android app to hand back a page
 function pageFetched(html){if(fetched){fetched(html);fetched=null}}
 async function fetchPage(url){
- if(window.Android){
-  const html=await new Promise(done=>{fetched=done;Android.fetchPage(url)});
-  if(html===null)throw new Error('not fetched');
-  return html;
- }
- const reply=await fetch('fetch?url='+encodeURIComponent(url));
- if(!reply.ok)throw new Error('not fetched');
- return reply.text();
+ const html=await new Promise(done=>{fetched=done;Android.fetchPage(url)}); // a WebView page may not read other sites
+ if(html===null)throw new Error('not fetched');
+ return html;
 }
 
 const draft=()=>textSong($('newTitle').value.trim(),$('newText').value,$('newKey').value,+$('newCapo').value);
