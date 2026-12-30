@@ -5,9 +5,9 @@
 <meta name="theme-color" content="#12324d">
 <meta name="claude:search" content="A guitar chord sheet tool. Load a weekly song PDF, pick a song, change its key, simplify the chords and get a capo version. Plain readable sheet with red chords; a chord transposer and capo calculator.">
 <style>
-:root{color-scheme:light;--bg:#f1f4f7;--card:#fff;--ink:#17212b;--mute:#5d6b78;--chord:#c4121f;--head:#0b5c9e;--line:#dbe2e8;--soft:#e3eff9;--nav:#12324d;--danger:#b3261e;--on-danger:#fff;--top:64px;--tabs:76px}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d141b;--card:#16212b;--ink:#edf2f6;--mute:#9babb9;--chord:#ff7d77;--head:#74bef5;--line:#2b3a47;--soft:#203140;--nav:#0a1d2e;--danger:#f2b8b5;--on-danger:#601410}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0d141b;--card:#16212b;--ink:#edf2f6;--mute:#9babb9;--chord:#ff7d77;--head:#74bef5;--line:#2b3a47;--soft:#203140;--nav:#0a1d2e;--danger:#f2b8b5;--on-danger:#601410}
+:root{color-scheme:light;--bg:#f1f4f7;--card:#fff;--ink:#17212b;--mute:#5d6b78;--chord:#c4121f;--head:#0b5c9e;--line:#dbe2e8;--soft:#e3eff9;--nav:#12324d;--danger:#b3261e;--on-danger:#fff;--good:#14803c;--top:64px;--tabs:76px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d141b;--card:#16212b;--ink:#edf2f6;--mute:#9babb9;--chord:#ff7d77;--head:#74bef5;--line:#2b3a47;--soft:#203140;--nav:#0a1d2e;--danger:#f2b8b5;--on-danger:#601410;--good:#6fdc9a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d141b;--card:#16212b;--ink:#edf2f6;--mute:#9babb9;--chord:#ff7d77;--head:#74bef5;--line:#2b3a47;--soft:#203140;--nav:#0a1d2e;--danger:#f2b8b5;--on-danger:#601410;--good:#6fdc9a}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;overscroll-behavior-x:none}
 body{background:var(--bg);color:var(--ink);font:17px/1.35 "Segoe UI",system-ui,sans-serif;padding-bottom:var(--tabs)}
@@ -41,6 +41,8 @@ h3{margin:0 0 8px;font-size:1rem;color:var(--mute)}
 .name small{color:var(--mute);white-space:nowrap}
 .item[aria-current=true]>.name{background:var(--soft);border-color:var(--head);font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
+.flow{margin:-4px 0 6px 12px;font-size:.85rem;color:var(--mute)}
+.flow.good{color:var(--good);font-weight:600}
 .card[aria-current=true]{border:2px solid var(--head)}
 .card .name{width:100%;text-align:left;border:0;font-weight:700;font-size:1.15rem;background:none}
 .ctl{display:flex;gap:6px;align-items:center;margin-top:4px}
@@ -396,6 +398,20 @@ function addSong(s){
  toast(`Added “${s.title}” to ${set.name}, ${set.date}.`);
 }
 
+// Between two set songs: the last chord of the one above and the first chord of the next, and whether
+// they flow: the same chord, the next song's key, the chord that leads into it (a fifth above), or both
+// songs in the same key. Chords are sounding, so the set's shifts are included and the capo is not.
+const songChords=s=>s.rows.flatMap(r=>(r.c||[]).map(c=>c[1])).filter(c=>CH.test(c));
+function setFlow(a,ai,b,bi){
+ const pa=songChords(a),pb=songChords(b);
+ if(!pa.length||!pb.length)return null;
+ const last=(num(pa[pa.length-1])+ai.shift+12)%12,first=(num(pb[0])+bi.shift+12)%12;
+ const kA=(num(a.key)+ai.shift+12)%12,kB=(num(b.key)+bi.shift+12)%12;
+ const same=kA===kB,good=same||last===first||last===kB||last===(kB+7)%12;
+ const text=`${KEYS[last]} → ${KEYS[first]}`+(same&&last!==first?' · same key':good?' · flows':'');
+ return {text,good};
+}
+
 function renderSet(){
  const set=curSet(),box=$('setList');
  $('sets').hidden=!set;$('setTools').hidden=!set;
@@ -405,7 +421,12 @@ function renderSet(){
  $('setName').value=set.name;$('setDate').value=set.date;
  if(!set.items.length)el('div','empty',box,'No songs yet. Tap “+ Add” next to a song.');
  set.items.forEach((it,i)=>{
-  const s=byId(it.id),card=el('div','card',box);card.setAttribute('aria-current',detail&&i===pos);
+  const s=byId(it.id);
+  if(i){
+   const prev=set.items[i-1],f=setFlow(byId(prev.id),prev,s,it);
+   if(f){const d=el('div','flow'+(f.good?' good':''),box,f.text);d.title='The last chord of the song above, then the first chord of this one'}
+  }
+  const card=el('div','card',box);card.setAttribute('aria-current',detail&&i===pos);
   btn(card,`${i+1}. ${s.title}`,()=>{pos=i;detail=true;save();render();scrollTo(0,0)},'name');
   const ctl=el('div','ctl',card);
   const shift=by=>{it.shift=(it.shift+by)%12;pos=i;save();render()};

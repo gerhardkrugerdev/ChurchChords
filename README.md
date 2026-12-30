@@ -43,7 +43,7 @@ Make sure your church's song licence covers the copies you add.
 | Tab | What it does |
 | --- | --- |
 | **Songs** | Search by title or words. **+ Add** puts a song in the set. |
-| **Set builder** | Make a set for a date, add songs, change their order and key. Keys chosen here belong to that set only. |
+| **Set builder** | Make a set for a date, add songs, change their order and key. Keys chosen here belong to that set only. Between two songs it shows the last chord of one and the first chord of the next, marked when they flow. |
 | **Play** | Full-screen chart with large buttons. |
 | **Tuner** | Guitar tuner using the microphone. |
 
