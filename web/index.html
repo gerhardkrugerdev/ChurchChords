@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Church Chords</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#12324d">
+<meta name="claude:search" content="A guitar chord sheet tool. Load a weekly song PDF, pick a song, change its key, simplify the chords and get a capo version. Plain readable sheet with red chords; a chord transposer and capo calculator.">
+<style>
+:root{color-scheme:light;--bg:#f1f4f7;--card:#fff;--ink:#17212b;--mute:#5d6b78;--chord:#c4121f;--head:#0b5c9e;--line:#dbe2e8;--soft:#e3eff9;--nav:#12324d;--top:64px;--tabs:76px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d141b;--card:#16212b;--ink:#edf2f6;--mute:#9babb9;--chord:#ff7d77;--head:#74bef5;--line:#2b3a47;--soft:#203140;--nav:#0a1d2e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d141b;--card:#16212b;--ink:#edf2f6;--mute:#9babb9;--chord:#ff7d77;--head:#74bef5;--line:#2b3a47;--soft:#203140;--nav:#0a1d2e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;overscroll-behavior-x:none}
+body{background:var(--bg);color:var(--ink);font:17px/1.35 "Segoe UI",system-ui,sans-serif;padding-bottom:var(--tabs)}
+button,select,input,.file{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:52px;min-width:52px;padding:8px 14px;touch-action:manipulation}
+button,select,.file{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,.file:focus-within{outline:3px solid var(--head)}
+button[aria-pressed=true]{background:var(--soft);border-color:var(--head);color:var(--head);font-weight:700}
+.primary{background:var(--head);border-color:var(--head);color:var(--card);font-weight:700}
+input{width:100%}select{max-width:100%}
+header{display:flex;align-items:center;gap:10px;height:var(--top);padding:0 12px;background:var(--nav);color:#fff}
+h1{margin:0;font-size:1.2rem;flex:1;white-space:nowrap}
+header button,header .file{min-height:44px;background:#fff;color:#12324d;font-weight:600}
+.file{display:flex;align-items:center}#pdf{position:absolute;opacity:0;width:1px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabs) + 10px);z-index:5;display:flex;gap:10px;align-items:center;width:max-content;max-width:94vw;padding:8px 8px 8px 16px;border-radius:14px;background:var(--nav);color:#fff;box-shadow:0 4px 18px #0006}
+#toast:has(#msg:empty){display:none}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;height:var(--tabs);display:flex;gap:8px;padding:8px;background:var(--nav)}
+#tabs button{flex:1;border:0;background:transparent;color:#fff;font-weight:600;font-size:1.1rem}
+#tabs button[aria-pressed=true]{background:#fff;color:#12324d}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;padding:12px;height:calc(100vh - var(--top) - var(--tabs));height:calc(100dvh - var(--top) - var(--tabs))}
+body.sets main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body.sets.detail main{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+section{min-height:0;overflow:auto;overscroll-behavior:contain}
+#setPane{order:-1}
+body:not(.sets) #setPane,body.sets:not(.detail) #preview,body.sets.detail #libPane{display:none}
+#back{display:none;margin-bottom:8px}body.sets.detail #back{display:inline-block}
+h3{margin:0 0 8px;font-size:1rem;color:var(--mute)}
+#search{position:sticky;top:0;z-index:1;font-size:1.15rem;min-height:58px;margin-bottom:8px}
+.item{display:flex;align-items:stretch;gap:6px;margin-bottom:6px}
+.item>.name{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;min-height:60px;font-size:1.1rem}
+.name small{color:var(--mute);white-space:nowrap}
+.item[aria-current=true]>.name{background:var(--soft);border-color:var(--head);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
+.card[aria-current=true]{border:2px solid var(--head)}
+.card .name{width:100%;text-align:left;border:0;font-weight:700;font-size:1.15rem;background:none}
+.ctl{display:flex;gap:6px;align-items:center;margin-top:4px}
+.ctl b{min-width:5.5ch;text-align:center}.ctl .gap{flex:1}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.fields{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}.fields select{grid-column:1}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.bar>div{display:flex;gap:4px}
+#sheet{font-size:var(--fs,19px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;overflow-x:auto}
+#sheet h2{margin:0;color:var(--head);font-size:1.5em}
+.info{display:inline-block;margin:8px 0 14px;padding:3px 12px;border-radius:99px;background:var(--soft);font-size:.85em}
+.row{display:flex;flex-wrap:wrap;align-items:flex-end;margin-bottom:4px}
+.w{display:inline-flex;white-space:pre}.s{display:flex;flex-direction:column;justify-content:flex-end}
+.c{color:var(--chord);font-weight:700;font-size:1.35em;line-height:1.2;min-height:1.2em;padding-right:.3em}
+/* on screen, chords hang above the words without pushing letters apart; fit() spaces any that would collide */
+#sheet .tight .s,#newPreview .tight .s{position:relative;padding-top:1.65em}#sheet .tight .c,#newPreview .tight .c{position:absolute;top:0;left:0;white-space:nowrap}
+.sec{font-size:.8em;font-weight:700;color:var(--head);margin:20px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.empty{color:var(--mute);padding:12px}
+#awake{margin-top:8px;font-size:.8rem;color:var(--mute);text-align:center}
+/* narrow (tablet held upright, phones): one column, a song opens over the list */
+@media(max-width:899px){
+ main,body.sets main,body.sets.detail main{display:flex;flex-direction:column;height:auto}section{overflow:visible;margin-bottom:16px}
+ body:not(.detail) #preview,body.detail #libPane,body.detail #setPane{display:none}
+ body.sets:not(.detail) #preview{display:none}body.detail #back{display:inline-block}
+ #search{top:0}
+}
+@media(max-width:500px){body{font-size:15px}header{gap:6px}h1{font-size:1rem}header button,header .file{padding:6px 10px}main{padding:8px}.ctl{flex-wrap:wrap}}
+#playbar,#playhead{display:none}
+body.play{padding-bottom:0}
+body.play header,body.play #tabs,body.play #libPane,body.play #setPane,body.play #back,body.play #awake,body.play .edit{display:none!important}
+body.play main{display:block;height:auto;max-width:64rem;margin:auto;padding:8px 8px calc(96px + env(safe-area-inset-bottom,0px))}
+body.play #preview{display:block!important;overflow:visible}
+body.play #bar{display:none}body.play.tools #bar{display:flex}
+body.play #sheet{touch-action:pan-y pinch-zoom}
+body.play #playhead{display:block;margin:0 4px 6px;color:var(--mute);font-size:.95rem}
+body.play #toast{bottom:96px}
+body.play #playbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--nav)}
+#playbar button{flex:1;min-width:0;min-height:68px;padding:4px;font-size:1.15rem;font-weight:700}
+.i{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+button,.file{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.item>.name{justify-content:space-between}.card .name{justify-content:flex-start}
+#tabs button{flex-direction:column;gap:2px;font-size:.95rem}
+#playbar button{flex-direction:column;gap:2px;font-size:.9rem}#playbar .i{width:1.7em;height:1.7em}
+h1{display:flex;align-items:center;gap:8px}
+dialog{width:min(46rem,96vw);max-height:94%;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}dialog>input,textarea{width:100%;margin-bottom:8px}
+textarea{font:15px/1.35 Consolas,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;white-space:pre;resize:vertical}
+#addNote{margin-bottom:8px;color:var(--mute)}.end{position:sticky;bottom:-14px;justify-content:flex-end;margin:0;padding:8px 0;background:var(--bg)}
+#newPreview{font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+@media(max-width:600px){h1 span{display:none}}
+#speedbar{display:none}
+body.play.scrolling #speedbar{display:flex;align-items:center;gap:12px;position:fixed;right:8px;bottom:calc(92px + env(safe-area-inset-bottom,0px));padding:8px;border-radius:16px;background:var(--nav);color:#fff;box-shadow:0 4px 18px #0006}
+body.play.scrolling main{padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))}
+#playbar button[aria-pressed=true]{background:#ffd166;border-color:#ffd166;color:#12324d}
+#print{display:none}
+#tuner{text-align:center}#tuner .acts{justify-content:center}
+#note{font-size:6.5rem;font-weight:700;line-height:1.1}
+#tuneSay{min-height:2.7em;font-size:1.3rem;font-weight:600}
+#meter{position:relative;height:56px;margin:8px 14px 20px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+#meter::before{content:"";position:absolute;top:0;bottom:0;left:45%;width:10%;background:var(--soft);border-left:2px solid var(--head);border-right:2px solid var(--head)}
+#needle{position:absolute;top:-6px;bottom:-6px;width:10px;margin-left:-5px;border-radius:5px;background:var(--chord);transition:left .1s linear}
+#strings{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
+#strings button{min-width:0;min-height:64px;padding:0;font-size:1.4rem;font-weight:700}
+#strings button.near{border:3px solid var(--head)}
+#tuner.good #note,#tuner.good #tuneSay{color:#14803c}#tuner.good #needle{background:#14803c}
+@media print{html,body{background:#fff!important;padding:0}:root:not(#x){color-scheme:light;--card:#fff;--ink:#000;--chord:#b00;--head:#000;--soft:#fff;--line:#bbb;--bg:#fff}
+header,#tabs,#toast,#speedbar,#libPane,#setPane,#back,.bar,#awake,#playbar,#playhead{display:none!important}
+main,body.sets main,body.sets.detail main{display:block;height:auto;padding:0}#preview{display:block!important;overflow:visible}#sheet{border:0;padding:0}
+body.printset main{display:none!important}body.printset #print{display:block}
+#print h2{margin:0 0 4px;font-size:1.5em}.page{break-before:page;font-size:var(--fs,19px)}.row{break-inside:avoid}.sec{break-after:avoid}}
+</style></head><body>
+<svg hidden xmlns="http://www.w3.org/2000/svg"><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h11M3 12h11M3 18h7"/><circle cx="17" cy="17" r="3"/><path d="M20 17V6l2 2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7M10 11v6m4-6v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.500h4.500"/></symbol><symbol id="i-tuner" viewBox="0 0 24 24"><path d="M8 3v7a4 4 0 0 0 8 0V3M12 14v7"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol></svg>
+<header><h1><svg class="i" aria-hidden="true"><use href="#i-music"/></svg> <span>Church Chords</span></h1>
+<button id="addSong"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Add song</button>
+<button id="backup"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg> Back up</button>
+<label class="file"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg> Import<input id="pdf" type="file" accept=".pdf,.docx,.doc,.json" multiple></label></header>
+<main>
+<section id="libPane" aria-label="Song search">
+<input id="search" type="search" placeholder="Search title or words" aria-label="Search songs">
+<div id="songList"></div>
+</section>
+<section id="setPane" aria-label="Set builder">
+<div class="fields"><select id="sets" aria-label="Choose set"></select><button id="newSet"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> New set</button></div>
+<div id="setTools">
+<div class="fields"><input id="setName" aria-label="Set name"><input id="setDate" type="date" aria-label="Set date"></div>
+<div id="setList"></div>
+<div class="acts"><button id="playSet" class="primary"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg> Play set</button><button id="share"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg> Share set</button><button id="setPdf"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg> Save as PDF</button><button id="delSet"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg> Delete set</button></div>
+</div>
+</section>
+<section id="preview" aria-label="Song">
+<button id="back"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg> Back</button>
+<div id="playhead"></div>
+<div class="bar" id="bar">
+<div class="edit"><button id="play" class="primary"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg> Play</button></div>
+<div><button id="down" aria-label="Key down"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><select id="key" aria-label="Key"></select><button id="up" aria-label="Key up"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+<div><select id="capo" aria-label="Capo"></select><button id="best">Easiest</button></div>
+<div><button id="openTuner"><svg class="i" aria-hidden="true"><use href="#i-tuner"/></svg> Tuner</button></div>
+<div><button id="level">Simple chords</button></div>
+<div><button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Bigger text">A+</button></div>
+<div class="edit"><button id="reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg> Reset</button><button id="del"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg> <span id="delLabel">Remove</span></button></div>
+</div>
+<div id="sheet"></div>
+<div id="awake"></div>
+</section>
+</main>
+<nav id="tabs"><button id="tabSongs"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Songs</button><button id="tabSets"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Set builder</button><button id="tabPlay"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play</button><button id="tabTuner"><svg class="i" aria-hidden="true"><use href="#i-tuner"/></svg>Tuner</button></nav>
+<div id="speedbar"><button id="slower" aria-label="Scroll slower"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="speed"></b><button id="faster" aria-label="Scroll faster"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+<div id="playbar"><button id="exit"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Exit</button><button id="pPrev"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Previous</button><button id="pUp"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Up</button><button id="pDown"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Down</button><button id="pAuto" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-auto"/></svg>Auto</button><button id="pNext"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg>Next</button><button id="pTools"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg>Key</button></div>
+<div id="toast" role="status"><span id="msg"></span><button id="asSet" hidden>Save as Sunday set</button><button id="closeToast" aria-label="Close message"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+<dialog id="addDlg" aria-label="Add song">
+<div class="fields"><input id="link" type="url" placeholder="Ultimate Guitar link" aria-label="Song link"><button id="getLink">Get</button></div>
+<input id="newTitle" placeholder="Song title" aria-label="Song title">
+<textarea id="newText" rows="9" spellcheck="false" autocapitalize="off" placeholder="Or paste here: chords on the line above the words" aria-label="Chords and words"></textarea>
+<div class="acts"><select id="newKey" aria-label="Key the chords are written in"></select><select id="newCapo" aria-label="Capo"></select></div>
+<div id="addNote" role="status"></div>
+<div id="newPreview"></div>
+<div class="acts end"><button id="cancelAdd">Cancel</button><button id="saveSong" class="primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> <span id="saveLabel">Save song</span></button></div>
+</dialog>
+<dialog id="tuner" aria-label="Guitar tuner">
+<div id="note"></div>
+<div id="tuneSay" role="status"></div>
+<div id="meter" aria-hidden="true"><div id="needle" hidden></div></div>
+<div id="strings" role="group" aria-label="Strings"></div>
+<div class="acts"><button id="anyNote" aria-pressed="false">Any note</button><button id="tuneRetry" hidden>Try again</button><button id="closeTuner" class="primary">Done</button></div>
+</dialog>
+<div id="print"></div>
+<script src="pdf.min.js"></script>
+<script src="pdf.worker.min.js"></script>
+<script src="docx.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const SH='C C# D D# E F F# G G# A A# B'.split(' '),FL='C Db D Eb E F Gb G Ab A Bb B'.split(' ');
+const KEYS='C Db D Eb E F F# G Ab A Bb B'.split(' ');
+const CH=/^([A-G][#b]?)((?:maj|min|sus|dim|aug|add|m|\d|\+|°|[#b]\d|\((?:add|maj|[#b])?\d+\))*)(?:\/([A-G][#b]?)(m7?)?)?$/;
+const NOTE=/^[a-g][#b]?$/;
+const num=n=>(SH.indexOf(n)+1||FL.indexOf(n)+1)-1;
+const name=(n,k)=>([1,3,5,8,10].includes(k)?FL:SH)[(n%12+12)%12];
+let songs=[],cur=0,size=17,sets=[],tab='songs',setId='',pos=0;
+try{const d=JSON.parse(localStorage.getItem('chords'));if(d){songs=d.songs;cur=d.cur;size=d.size;sets=d.sets||[];tab=d.tab||tab;setId=d.setId||'';pos=d.pos||0}}catch(e){}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+songs.forEach(s=>s.id||=uid()); // libraries saved by the first version have no ids
+const save=()=>{try{localStorage.setItem('chords',JSON.stringify({songs,cur,size,sets,tab,setId,pos}))}catch(e){$('msg').textContent='Could not save: storage is full or blocked. Use Back up now.'}};
+const byId=id=>songs.find(s=>s.id===id);
+const curSet=()=>sets.find(s=>s.id===setId)||sets[0];
+// What is on screen. In a set, key, capo and chord level belong to the set, not the library song.
+function view(){
+ if(tab==='songs'){const s=songs[cur];return s&&{song:s,opt:s}}
+ const set=curSet();if(!set)return;
+ pos=Math.max(0,Math.min(pos,set.items.length-1));
+ const it=set.items[pos];return it&&{song:byId(it.id),opt:it,set};
+}
+
+async function readLines(file){
+ const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,out=[];
+ for(let p=1;p<=doc.numPages;p++){
+  const items=(await (await doc.getPage(p)).getTextContent()).items.filter(i=>i.str.trim())
+   .map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])}));
+  const lines=[];
+  // big text first, so small superscripts (F#m7) join their own line
+  [...items].sort((a,b)=>b.h-a.h||b.y-a.y).forEach(i=>{
+   let l=lines.find(l=>Math.abs(l.y-i.y)<l.h*.55);
+   if(!l)lines.push(l={y:i.y,h:i.h,it:[]});
+   l.it.push(i);
+  });
+  lines.sort((a,b)=>b.y-a.y).forEach(l=>{
+   let t='',xs=[],end=null;
+   l.it.sort((a,b)=>a.x-b.x).forEach(i=>{
+    if(end!==null&&i.x-end>1.5&&!/\s$/.test(t)&&!/^\s/.test(i.s)){t+=' ';xs.push(end)}
+    for(let k=0;k<i.s.length;k++){t+=i.s[k];xs.push(i.x+i.w*k/i.s.length)}
+    end=i.x+i.w;
+   });
+   out.push({t:t.replace(/♯/g,'#').replace(/♭/g,'b'),xs});
+  });
+ }
+ return out;
+}
+
+const capitals=c=>c.replace(/^[a-g]|\/[a-g]/g,m=>m.toUpperCase());
+
+function chordTokens(l){
+ let t=l.t,label='';
+ const m=t.match(/^\s*(Intro|Outro|Bridge|Interlude)\s*:/i);
+ if(m){label=m[1];t=' '.repeat(m[0].length)+t.slice(m[0].length)}
+ const tk=[];let has=false;
+ for(const r of t.matchAll(/\S+/g)){
+  const s=r[0],x=l.xs[r.index],split=s.match(/^([A-G])([a-g])$/);
+  if(split&&!CH.test(s)){tk.push({s:split[1],x},{s:split[2],x:x+8});has=true} // Bb and Eb are one chord
+  else if(CH.test(s)){tk.push({s,x});has=true}
+  else if(!NOTE.test(s)&&CH.test(capitals(s))){tk.push({s:capitals(s),x});has=true}
+  else if(NOTE.test(s)||/^[|x\-–\d]+$/.test(s))tk.push({s,x});
+  else return null;
+ }
+ // a line of nothing but two or more single notes is a chord line too
+ return has||tk.length>1&&tk.every(c=>NOTE.test(c.s))?{tk,label}:null;
+}
+
+function parse(lines){
+ const found=[];let s=null,pending=null,started=false;
+ const flush=()=>{if(pending){s.rows.push({l:'',c:pending.tk.map((c,i)=>[i*5,c.s])});pending=null}};
+ for(const l of lines){
+  const t=l.t.trim();
+  if(t.startsWith('*')){if(s)flush();s={title:t.slice(1).trim(),key:'',rows:[],shift:0,capo:0,level:0};found.push(s);started=false;continue}
+  if(!s)continue;
+  const k=t.match(/Key:\s*([A-G][#b]?)/);
+  if(k&&!s.key){s.key=k[1];continue}
+  if(/^(\(VERWERK|Key:|Verdere|https?:|Video|WORSHIP|LOFPRYSING|PRAISE|GELOOF|VERTROUE|Buchner|Musiek:|Teks:|Kitare:|Melodie|1978|2001|EN SEEN|Attie|assurance)/i.test(t)&&!started)continue;
+  const c=chordTokens(l);
+  if(c){flush();started=true;if(c.label)s.rows.push({sec:c.label});pending=c;continue}
+  if(/^(verse|chorus|bridge|intro|outro|amen|percussion|end with|key change|refrain)\b/i.test(t)&&t.length<80){flush();started=true;s.rows.push({sec:t});continue}
+  if(!started)continue;
+  if(pending){
+   const pos=pending.tk.map(c=>{
+    let i=l.xs.findIndex(x=>x>c.x+2);
+    i=i<0?l.t.length+1:Math.max(0,i-1);
+    return[i,c.s];
+   });
+   s.rows.push({l:l.t,c:pos});pending=null;
+  }else s.rows.push({l:l.t,c:[]});
+ }
+ if(s)flush();
+ found.forEach(s=>{
+  if(!s.key){const r=s.rows.find(r=>r.c&&r.c.some(c=>CH.test(c[1])));s.key=r?r.c.find(c=>CH.test(c[1]))[1].match(CH)[1]:'C'}
+ });
+ return found.filter(s=>s.rows.length);
+}
+
+// A file without any * title is one song, named after the file.
+function songsFrom(lines,fileName){
+ if(lines.some(l=>l.t.trim().startsWith('*')))return parse(lines);
+ const title=fileName.replace(/\.(pdf|docx)$/i,'');
+ return parse([{t:'*'+title,xs:[]},...lines]).filter(s=>s.rows.some(r=>r.c&&r.c.length));
+}
+
+function chord(c,by,key,level){
+ if(NOTE.test(c))return name(num(capitals(c))+by,key);
+ const m=c.match(CH);if(!m)return c;
+ let q=m[2];
+ if(level)q=/^(m(?!aj)|min|dim)/.test(q)?'m':'';
+ return name(num(m[1])+by,key)+q+(m[3]&&!level?'/'+name(num(m[3])+by,key)+(m[4]||''):'');
+}
+
+const add=(tag,cls,text,to)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;to.append(e);return e};
+const keyOf=(s,o)=>(num(s.key)+o.shift+12)%12;
+const keyText=(s,o)=>KEYS[keyOf(s,o)]+(o.capo?`, capo ${o.capo}`:'');
+
+function drawSong(s,o,to){
+ const key=keyOf(s,o),shape=(key-o.capo+12)%12;
+ add('h2','',s.title,to);
+ add('div','info',o.capo?`Capo ${o.capo}: play ${KEYS[shape]} shapes, sounds in ${KEYS[key]}`:`Key of ${KEYS[key]}`,to);
+ for(const r of s.rows){
+  if(r.sec){add('div','sec',r.sec,to);continue}
+  let last='';
+  const cs=r.c.map(([i,c])=>{let n=chord(c,o.shift-o.capo,shape,o.level);if(o.level&&!NOTE.test(c)){if(n===last)n='';else last=n}return[i,n]}).filter(c=>c[1]);
+  const row=add('div',r.l&&cs.length?'row tight':'row','',to);
+  const text=r.l.padEnd(Math.max(0,...cs.map(c=>c[0]+1)));
+  for(const w of text.matchAll(/\S*\s*/g)){
+   if(!w[0])continue;
+   const a=w.index,b=a+w[0].length,word=add('span','w','',row);
+   const cuts=[...new Set([a,...cs.map(c=>c[0]).filter(i=>i>a&&i<b),b])].sort((x,y)=>x-y);
+   for(let j=0;j<cuts.length-1;j++){
+    const seg=add('span','s','',word);
+    if(cs.length)add('span','c',cs.filter(c=>c[0]>=cuts[j]&&c[0]<cuts[j+1]).map(c=>c[1]).join(' '),seg);
+    if(r.l)add('span','',text.slice(cuts[j],cuts[j+1])||' ',seg);
+   }
+  }
+ }
+}
+
+const sorted=()=>[...songs].sort((a,b)=>a.title.localeCompare(b.title));
+const el=(tag,cls,to,text='')=>add(tag,cls,text,to);
+const btn=(to,text,onclick,cls='',label)=>{const b=el('button',cls,to,text);b.onclick=onclick;if(label)b.setAttribute('aria-label',label);return b};
+const icon=name=>`<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const iconBtn=(to,name,onclick,label)=>{const b=btn(to,'',onclick,'',label);b.innerHTML=icon(name);return b};
+let detail=false; // a song is open over the list (narrow screens), or over the song search (set builder)
+
+function renderLibrary(){
+ const q=$('search').value.trim().toLowerCase(),set=curSet(),box=$('songList');
+ const hit=s=>!q||(s.title+' '+s.rows.map(r=>r.l||'').join(' ')).toLowerCase().replace(/\s+/g,' ').includes(q);
+ const list=sorted().filter(hit);box.textContent='';
+ if(!list.length)el('div','empty',box,songs.length?'No song matches that search.':'Your library is empty. Tap Import to add PDF or Word song sheets.');
+ for(const s of list){
+  const row=el('div','item',box);row.setAttribute('aria-current',tab==='songs'&&songs[cur]===s);
+  const b=btn(row,'',()=>{
+   cur=songs.indexOf(s);
+   if(tab==='sets'){addSong(s);return}
+   detail=true;save();render();scrollTo(0,0);
+  },'name');
+  el('span','',b,s.title);el('small','',b,keyText(s,s));
+  const inSet=set&&set.items.some(i=>i.id===s.id);
+  const plus=btn(row,'',()=>addSong(s),'',`Add ${s.title} to the set`);plus.innerHTML=icon(inSet?'check':'plus')+(inSet?'Added':'Add');plus.disabled=inSet;
+ }
+}
+function addSong(s){
+ const set=curSet()||newSet();
+ if(set.items.some(i=>i.id===s.id)){toast(`“${s.title}” is already in the set.`);return}
+ addToSet(set,s.id);save();render();
+ toast(`Added “${s.title}” to ${set.name}, ${set.date}.`);
+}
+
+function renderSet(){
+ const set=curSet(),box=$('setList');
+ $('sets').hidden=!set;$('setTools').hidden=!set;
+ box.textContent='';
+ if(!set)return;
+ $('sets').replaceChildren(...sets.map(x=>new Option(`${x.date} · ${x.name}`,x.id,false,x===set)));
+ $('setName').value=set.name;$('setDate').value=set.date;
+ if(!set.items.length)el('div','empty',box,'No songs yet. Tap “+ Add” next to a song.');
+ set.items.forEach((it,i)=>{
+  const s=byId(it.id),card=el('div','card',box);card.setAttribute('aria-current',detail&&i===pos);
+  btn(card,`${i+1}. ${s.title}`,()=>{pos=i;detail=true;save();render();scrollTo(0,0)},'name');
+  const ctl=el('div','ctl',card);
+  const shift=by=>{it.shift=(it.shift+by)%12;pos=i;save();render()};
+  iconBtn(ctl,'minus',()=>shift(11),`Key down for ${s.title}`);
+  el('b','',ctl,keyText(s,it));
+  iconBtn(ctl,'plus',()=>shift(1),`Key up for ${s.title}`);
+  el('span','gap',ctl);
+  const move=by=>{const j=i+by;[set.items[i],set.items[j]]=[set.items[j],set.items[i]];pos=j;save();render()};
+  iconBtn(ctl,'up',()=>move(-1),`Move ${s.title} up`).disabled=!i;
+  iconBtn(ctl,'down',()=>move(1),`Move ${s.title} down`).disabled=i===set.items.length-1;
+  iconBtn(ctl,'x',()=>{set.items.splice(i,1);detail=false;save();render();toast(`Removed “${s.title}” from the set.`)},`Remove ${s.title} from the set`);
+ });
+}
+
+function render(){
+ const sheet=$('sheet'),set=curSet(),inSets=tab==='sets';
+ setId=set?set.id:'';
+ const v=view(),play=document.body.classList.contains('play');
+ if(!v){detail=false;document.body.classList.remove('play','tools')}
+ document.body.classList.toggle('sets',inSets);document.body.classList.toggle('detail',detail);
+ $('tabSongs').setAttribute('aria-pressed',!inSets);$('tabSets').setAttribute('aria-pressed',inSets);
+ renderLibrary();renderSet();
+ sheet.textContent='';sheet.style.setProperty('--fs',size+'px');
+ const [at,last]=place();$('pPrev').disabled=at<=0;$('pNext').disabled=at>=last;
+ $('bar').hidden=!v;
+ if(!v){el('div','empty',sheet,songs.length?'Tap a song to see it here.':'Import a song sheet to get started.');return}
+ const {song:s,opt:o}=v,orig=num(s.key),key=keyOf(s,o);
+ if(play){
+  const next=inSets?byId(set.items[pos+1]?.id):sorted()[at+1];
+  $('playhead').textContent=`${at+1} of ${last+1} · `+(next?`Next: ${next.title}`:'Last song');
+ }
+ $('key').replaceChildren(...KEYS.map((k,i)=>new Option('Key '+k+(i===orig?' (original)':''),i,false,i===key)));
+ $('capo').replaceChildren(...[...Array(10).keys()].map(i=>new Option(i?'Capo '+i:'No capo',i,false,i===o.capo)));
+ $('level').setAttribute('aria-pressed',!!o.level);
+ if($('del').dataset.was){$('del').innerHTML=$('del').dataset.was;delete $('del').dataset.was}
+ $('delLabel').textContent=inSets?'Remove from set':'Remove song';
+ drawSong(s,o,sheet);
+ fit(sheet);
+}
+
+function fit(sheet){
+ for(const row of sheet.querySelectorAll('.tight')){
+  let last=null;
+  for(const c of row.querySelectorAll('.c')){
+   if(!c.textContent)continue;
+   if(last){
+    const a=last.getBoundingClientRect(),b=c.getBoundingClientRect();
+    if(Math.abs(a.top-b.top)<4&&b.left<a.right)c.parentElement.style.marginLeft=a.right-b.left+'px';
+   }
+   last=c;
+  }
+ }
+}
+let width=innerWidth; // turning the tablet changes where lines wrap; the keyboard only changes the height
+addEventListener('resize',()=>{if(innerWidth!==width){width=innerWidth;render()}});
+
+let toastTimer;
+function toast(text){$('msg').textContent=text;$('asSet').hidden=true;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('msg').textContent='',5000)}
+$('closeToast').onclick=()=>$('msg').textContent='';
+
+const change=f=>{const v=view();if(v){f(v.opt,v.song);save();render()}};
+$('up').onclick=()=>change(o=>o.shift=(o.shift+1)%12);
+$('down').onclick=()=>change(o=>o.shift=(o.shift+11)%12);
+$('key').onchange=e=>change((o,s)=>o.shift=(e.target.value-num(s.key)+12)%12);
+$('capo').onchange=e=>change(o=>o.capo=+e.target.value);
+$('level').onclick=()=>change(o=>o.level=o.level?0:1);
+$('best').onclick=()=>change((o,s)=>{
+ const open=['C','A','G','E','D','Am','Em','Dm'];let top=-1e9;
+ for(let capo=0;capo<8;capo++){
+  const shape=(num(s.key)+o.shift-capo+24)%12;
+  const score=s.rows.flatMap(r=>r.c||[]).filter(c=>CH.test(c[1])).reduce((n,c)=>n+open.includes(chord(c[1],o.shift-capo,shape,1)),0)-capo*.5;
+  if(score>top){top=score;o.capo=capo}
+ }
+});
+$('reset').onclick=()=>change(o=>{o.shift=o.capo=o.level=0});
+$('small').onclick=()=>{size=Math.max(13,size-2);save();render()};
+$('big').onclick=()=>{size=Math.min(35,size+2);save();render()};
+
+// first tap asks, second tap within 3 seconds does it
+function sure(b,f){
+ if(b.dataset.was){const was=b.dataset.was;delete b.dataset.was;b.innerHTML=was;f();save();render();return}
+ b.dataset.was=b.innerHTML;b.textContent='Tap again to confirm';
+ setTimeout(()=>{if(b.dataset.was){b.innerHTML=b.dataset.was;delete b.dataset.was}},3000);
+}
+$('del').onclick=()=>sure($('del'),()=>{
+ const v=view();if(!v)return;
+ detail=false;
+ if(v.set){v.set.items.splice(pos,1);return}
+ sets.forEach(x=>x.items=x.items.filter(i=>i.id!==v.song.id));
+ songs.splice(cur,1);cur=0;
+});
+
+function newSet(){
+ const d=new Date();d.setDate(d.getDate()+(7-d.getDay())%7); // coming Sunday
+ const date=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+ const set={id:uid(),name:'Sunday service',date,items:[]};
+ sets.push(set);setId=set.id;pos=0;return set;
+}
+const addToSet=(set,id)=>{const s=byId(id);set.items.push({id,shift:s.shift,capo:s.capo,level:s.level,speed:s.speed})};
+const editSet=f=>{const set=curSet();if(set){f(set);save();render()}};
+const show=t=>{tab=t;detail=false;save();render();scrollTo(0,0)};
+$('tabSongs').onclick=()=>show('songs');
+$('tabSets').onclick=()=>show('sets');
+$('back').onclick=()=>{detail=false;render()};
+$('search').oninput=renderLibrary;
+$('newSet').onclick=()=>{newSet();detail=false;save();render()};
+$('sets').onchange=e=>{setId=e.target.value;pos=0;detail=false;save();render()};
+$('setName').onchange=e=>editSet(x=>x.name=e.target.value.trim()||'Sunday service');
+$('setDate').onchange=e=>editSet(x=>x.date=e.target.value);
+$('delSet').onclick=()=>sure($('delSet'),()=>{sets=sets.filter(x=>x!==curSet());setId='';pos=0;detail=false});
+
+// Play mode: chart and big buttons only. Previous/next follow the set, or the library in title order.
+let before='songs';
+function place(){
+ if(tab==='sets'){const set=curSet();return[pos,set?set.items.length-1:0]}
+ return[sorted().indexOf(songs[cur]),songs.length-1];
+}
+function step(by){
+ const [at,last]=place(),to=at+by;if(to<0||to>last)return;
+ autoScroll(false);
+ if(tab==='sets')pos=to;else cur=songs.indexOf(sorted()[to]);
+ save();render();scrollTo(0,0);
+}
+// Auto-scroll. Each song, or song in a set, remembers its own speed.
+let scrolling=false,holding=false,restUntil=0,owed=0,then=0,frame=0;
+const speedOf=o=>o.speed||5; // 1 to 20; each step is 4 pixels a second
+function showSpeed(){const v=view();if(v)$('speed').textContent='Speed '+speedOf(v.opt)}
+function autoScroll(on){
+ scrolling=on;cancelAnimationFrame(frame);
+ document.body.classList.toggle('scrolling',on);
+ $('pAuto').setAttribute('aria-pressed',on);
+ $('pAuto').innerHTML=icon(on?'pause':'auto')+(on?'Pause':'Auto');
+ if(!on)return;
+ showSpeed();owed=0;then=0;frame=requestAnimationFrame(tick);
+}
+function tick(now){
+ if(!scrolling)return;
+ const passed=then?Math.min(now-then,100):0;then=now;
+ if(!holding&&now>restUntil){
+  owed+=speedOf(view().opt)*4*passed/1000;
+  if(owed>=1){const px=Math.floor(owed);owed-=px;scrollBy(0,px)}
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-1){autoScroll(false);return}
+ }
+ frame=requestAnimationFrame(tick);
+}
+const faster=by=>{change(o=>o.speed=Math.max(1,Math.min(20,speedOf(o)+by)));showSpeed()};
+$('slower').onclick=()=>faster(-1);
+$('faster').onclick=()=>faster(1);
+$('pAuto').onclick=()=>{
+ if(scrolling){autoScroll(false);return}
+ autoScroll(true);
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-1){autoScroll(false);toast('Nothing to scroll: the end of the song is already showing.')}
+};
+// a finger resting on the chart holds it still
+$('sheet').addEventListener('touchstart',()=>holding=true,{passive:true});
+for(const t of ['touchend','touchcancel'])addEventListener(t,()=>holding=false,{passive:true});
+
+function startPlay(from){
+ before=tab;tab=from;
+ if(!view()){tab=before;toast('Add a song to play first.');return}
+ document.body.classList.add('play');$('msg').textContent='';render();scrollTo(0,0);
+}
+function stopPlay(){
+ if(!document.body.classList.contains('play'))return;
+ autoScroll(false);
+ document.body.classList.remove('play','tools');tab=before;save();render();scrollTo(0,0);
+}
+$('play').onclick=()=>startPlay(tab);
+$('playSet').onclick=()=>{pos=0;startPlay('sets')};
+$('tabPlay').onclick=()=>startPlay(curSet()?.items.length?'sets':'songs');
+$('exit').onclick=stopPlay;
+$('pTools').onclick=()=>{document.body.classList.toggle('tools');scrollTo(0,0)};
+$('pPrev').onclick=()=>step(-1);
+$('pNext').onclick=()=>step(1);
+$('pUp').onclick=()=>(restUntil=performance.now()+800,scrollBy)({top:-innerHeight*.6,behavior:'smooth'});
+$('pDown').onclick=()=>(restUntil=performance.now()+800,scrollBy)({top:innerHeight*.6,behavior:'smooth'});
+addEventListener('keydown',e=>{if(e.key==='Escape')stopPlay()});
+// the Android back button: true means it was used here
+function goBack(){
+ for(const d of [$('addDlg'),$('tuner')])if(d.open){d.close();return true}
+ if(document.body.classList.contains('play')){stopPlay();return true}
+ if(detail){detail=false;render();return true}
+ return false;
+}
+// swipe left or right on the chart to change song, in play mode only
+let from;
+$('sheet').addEventListener('touchstart',e=>{from=e.touches.length===1?e.touches[0]:null},{passive:true});
+$('sheet').addEventListener('touchend',e=>{
+ if(!from||!document.body.classList.contains('play'))return;
+ const dx=e.changedTouches[0].clientX-from.clientX,dy=e.changedTouches[0].clientY-from.clientY;
+ from=null;
+ if(Math.abs(dx)>80&&Math.abs(dx)>2*Math.abs(dy))step(dx<0?1:-1);
+},{passive:true});
+
+// PDF: one overview page, then each song on its own page, through the print dialog.
+function buildPrint(set){
+ const box=$('print');box.textContent='';box.style.setProperty('--fs',size+'px');
+ add('h2','',set.name,box);add('div','info',set.date,box);
+ const ol=add('ol','','',box);
+ set.items.forEach(it=>{const s=byId(it.id);add('li','',`${s.title} (${keyText(s,it)})`,ol)});
+ set.items.forEach(it=>drawSong(byId(it.id),it,add('div','page','',box)));
+}
+$('setPdf').onclick=()=>{
+ const set=curSet();if(!set.items.length){toast('Add songs to the set first.');return}
+ buildPrint(set);
+ const title=document.title;document.title=`${set.date} ${set.name}`; // becomes the PDF file name
+ document.body.classList.add('printset');
+ addEventListener('afterprint',()=>{document.body.classList.remove('printset');document.title=title},{once:true});
+ if(window.Android)Android.print(document.title);else print();
+};
+
+// Set files and backups are the same JSON format.
+const pack=(list,chosen)=>JSON.stringify({format:'churchchords',version:1,songs:list,sets:chosen});
+// Inside the Android app, window.Android does what a browser would.
+function download(fileName,text,share){
+ const safe=fileName.replace(/[\\/:*?"<>|]+/g,'-');
+ if(window.Android)return Android.saveFile(safe,text,!!share);
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+ a.download=safe;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ return true;
+}
+$('share').onclick=()=>{
+ const set=curSet(),ids=new Set(set.items.map(i=>i.id));
+ const ok=download(`${set.date} ${set.name}.json`,pack(songs.filter(s=>ids.has(s.id)),[set]),true);
+ toast(ok?'Set file saved to your Downloads. The other person adds it with Import.':'The set file could not be saved.');
+};
+$('backup').onclick=()=>toast(download('churchchords-backup.json',pack(songs,sets))?`Backed up ${songs.length} songs and ${sets.length} sets to your Downloads.`:'The backup could not be saved.');
+
+// The Android app calls this when a set file is opened from WhatsApp or another app.
+function openShared(text){
+ stopPlay();
+ try{
+  const r=importData(JSON.parse(text));
+  detail=false;save();render();
+  toast(r.count?`Set received. ${r.added} new songs added.`:`Added ${r.added} songs.`);
+ }catch(e){console.error(e);toast('That file is not a Church Chords set.')}
+}
+
+const sameTitle=t=>songs.findIndex(o=>o.title.trim().toLowerCase()===t.trim().toLowerCase());
+const int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max?n:0;
+const settings=o=>({shift:int(o.shift,11),capo:int(o.capo,9),level:int(o.level,1),speed:int(o.speed,20)});
+const goodRow=r=>r&&(typeof r.sec==='string'||typeof r.l==='string'&&Array.isArray(r.c)&&r.c.every(c=>Array.isArray(c)&&int(c[0],2000)===c[0]&&typeof c[1]==='string'));
+
+// Adds what is missing. A song already in the library (same title) is kept as it is.
+function importData(d){
+ if(d.format!=='churchchords'||!Array.isArray(d.songs)||!Array.isArray(d.sets))throw new Error('not a Church Chords file');
+ const ids=new Map();let added=0;
+ for(const s of d.songs){
+  if(typeof s?.title!=='string'||num(s.key)<0||!Array.isArray(s.rows)||!s.rows.every(goodRow))continue;
+  let mine=songs[sameTitle(s.title)];
+  if(!mine){mine={id:byId(s.id)||typeof s.id!=='string'?uid():s.id,title:s.title,key:s.key,rows:s.rows,...settings(s)};songs.push(mine);added++}
+  ids.set(s.id,{id:mine.id,move:(num(s.key)-num(mine.key)+12)%12});
+ }
+ let count=0;
+ for(const x of d.sets){
+  if(typeof x?.id!=='string'||!Array.isArray(x.items))continue;
+  const items=x.items.filter(i=>ids.has(i?.id)).map(i=>{
+   const {id,move}=ids.get(i.id),o=settings(i);
+   return {id,...o,shift:(o.shift+move)%12}; // keeps the key the sender chose
+  });
+  const set={id:x.id,name:String(x.name||'Sunday service'),date:String(x.date||''),items};
+  const at=sets.findIndex(y=>y.id===set.id);
+  if(at<0)sets.push(set);else sets[at]=set;
+  setId=set.id;pos=0;tab='sets';count++;
+ }
+ return {added,count};
+}
+let imported=[]; // song ids from the last PDF or Word import, in file order
+$('asSet').onclick=()=>{
+ const set=newSet();
+ imported.filter(byId).forEach(id=>addToSet(set,id));
+ tab='sets';detail=false;$('asSet').hidden=true;save();render();
+ $('msg').textContent=`Saved ${set.items.length} songs as a set for ${set.date}. You can change the name and date.`;
+};
+
+// Puts an imported song in the library. Returns true if it is new.
+function storeSong(s){
+ const i=sameTitle(s.title);
+ if(i<0){songs.push({id:uid(),...s});cur=songs.length-1;return true}
+ // new words and chords, same id and same sounding key so sets still work
+ const old=songs[i],move=(num(old.key)-num(s.key)+12)%12;
+ songs[i]={...s,id:old.id,shift:(old.shift+move)%12,capo:old.capo,level:old.level,speed:old.speed};
+ sets.forEach(x=>x.items.forEach(it=>{if(it.id===old.id)it.shift=(it.shift+move)%12}));
+ cur=i;return false;
+}
+
+async function importFiles(files){
+ let added=0,updated=0,setCount=0;const failed=[];imported=[];
+ for(const f of files){
+  try{
+   if(/\.json$/i.test(f.name)){const r=importData(JSON.parse(await f.text()));added+=r.added;setCount+=r.count;continue}
+   const lines=await(/\.docx$/i.test(f.name)?readDocxLines(f):readLines(f));
+   const found=songsFrom(lines,f.name);
+   if(!found.length)failed.push(`${f.name}: no chords found (a scanned page has no text)`);
+   for(const s of found){
+    if(storeSong(s))added++;else updated++;
+    tab='songs';
+    if(!imported.includes(songs[cur].id))imported.push(songs[cur].id);
+   }
+  }catch(err){console.error(err);failed.push(/\.doc$/i.test(f.name)?`${f.name}: old Word format, save it as .docx first`:`${f.name}: could not be read`)}
+ }
+ $('search').value='';
+ save();render();
+ $('asSet').hidden=!imported.length;
+ $('msg').textContent=[`Added ${added} songs`+(updated?`, updated ${updated}`:'')+(setCount?`, imported ${setCount} set`:'')+'.',...failed].join(' ');
+}
+$('pdf').onchange=async e=>{
+ clearTimeout(toastTimer);$('msg').textContent='Reading…';
+ await importFiles([...e.target.files]);
+ e.target.value='';
+};
+render();
+
+// Keep the screen on. The browser drops the lock when the app is hidden, so ask again on return.
+let lock;
+async function stayAwake(){
+ const say=t=>$('awake').textContent=t;
+ if(window.Android)return say('Screen stays on while the app is open.');
+ if(!('wakeLock' in navigator))return say('This screen can still dim or lock here. Open the app over https, or set the device auto-lock to Never.');
+ if(document.visibilityState!=='visible'||lock&&!lock.released)return;
+ try{lock=await navigator.wakeLock.request('screen');say('Screen stays on while the app is open.');lock.onrelease=()=>say('')}
+ catch(e){say('The screen may dim (low battery mode can cause this). Tap the page to try again.')}
+}
+document.addEventListener('visibilitychange',stayAwake);
+document.addEventListener('click',stayAwake);
+stayAwake();
+if('serviceWorker' in navigator&&!window.Android)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script src="add.js"></script>
+<script src="tuner.js"></script></body></html>
