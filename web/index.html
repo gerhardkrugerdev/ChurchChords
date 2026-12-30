@@ -5,9 +5,9 @@
 <meta name="theme-color" content="#12324d">
 <meta name="claude:search" content="A guitar chord sheet tool. Load a weekly song PDF, pick a song, change its key, simplify the chords and get a capo version. Plain readable sheet with red chords; a chord transposer and capo calculator.">
 <style>
-:root{color-scheme:light;--bg:#f1f4f7;--card:#fff;--ink:#17212b;--mute:#5d6b78;--chord:#c4121f;--head:#0b5c9e;--line:#dbe2e8;--soft:#e3eff9;--nav:#12324d;--top:64px;--tabs:76px}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d141b;--card:#16212b;--ink:#edf2f6;--mute:#9babb9;--chord:#ff7d77;--head:#74bef5;--line:#2b3a47;--soft:#203140;--nav:#0a1d2e}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0d141b;--card:#16212b;--ink:#edf2f6;--mute:#9babb9;--chord:#ff7d77;--head:#74bef5;--line:#2b3a47;--soft:#203140;--nav:#0a1d2e}
+:root{color-scheme:light;--bg:#f1f4f7;--card:#fff;--ink:#17212b;--mute:#5d6b78;--chord:#c4121f;--head:#0b5c9e;--line:#dbe2e8;--soft:#e3eff9;--nav:#12324d;--danger:#b3261e;--on-danger:#fff;--top:64px;--tabs:76px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d141b;--card:#16212b;--ink:#edf2f6;--mute:#9babb9;--chord:#ff7d77;--head:#74bef5;--line:#2b3a47;--soft:#203140;--nav:#0a1d2e;--danger:#f2b8b5;--on-danger:#601410}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d141b;--card:#16212b;--ink:#edf2f6;--mute:#9babb9;--chord:#ff7d77;--head:#74bef5;--line:#2b3a47;--soft:#203140;--nav:#0a1d2e;--danger:#f2b8b5;--on-danger:#601410}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;overscroll-behavior-x:none}
 body{background:var(--bg);color:var(--ink);font:17px/1.35 "Segoe UI",system-ui,sans-serif;padding-bottom:var(--tabs)}
@@ -16,6 +16,7 @@ button,select,.file{cursor:pointer}button:disabled{opacity:.4;cursor:default}
 button:focus-visible,select:focus-visible,input:focus-visible,.file:focus-within{outline:3px solid var(--head)}
 button[aria-pressed=true]{background:var(--soft);border-color:var(--head);color:var(--head);font-weight:700}
 .primary{background:var(--head);border-color:var(--head);color:var(--card);font-weight:700}
+.confirm{background:var(--danger)!important;border-color:var(--danger)!important;color:var(--on-danger)!important;font-weight:700}
 input{width:100%}select{max-width:100%}
 header{display:flex;align-items:center;gap:10px;height:var(--top);padding:0 12px;background:var(--nav);color:#fff}
 h1{margin:0;font-size:1.2rem;flex:1;white-space:nowrap}
@@ -440,7 +441,7 @@ function render(){
  $('key').replaceChildren(...KEYS.map((k,i)=>new Option('Key '+k+(i===orig?' (original)':''),i,false,i===key)));
  $('capo').replaceChildren(...[...Array(10).keys()].map(i=>new Option(i?'Capo '+i:'No capo',i,false,i===o.capo)));
  $('level').setAttribute('aria-pressed',!!o.level);
- if($('del').dataset.was){$('del').innerHTML=$('del').dataset.was;delete $('del').dataset.was}
+ if($('del').dataset.was){$('del').innerHTML=$('del').dataset.was;delete $('del').dataset.was;$('del').classList.remove('confirm')}
  $('delLabel').textContent=inSets?'Remove from set':'Remove song';
  drawSong(s,o,sheet);
  fit(sheet);
@@ -484,11 +485,11 @@ $('reset').onclick=()=>change(o=>{o.shift=o.capo=o.level=0});
 $('small').onclick=()=>{size=Math.max(13,size-2);save();render()};
 $('big').onclick=()=>{size=Math.min(35,size+2);save();render()};
 
-// first tap asks, second tap within 3 seconds does it
+// first tap asks, second tap within 3 seconds does it; the button turns red while it asks
 function sure(b,f){
- if(b.dataset.was){const was=b.dataset.was;delete b.dataset.was;b.innerHTML=was;f();save();render();return}
- b.dataset.was=b.innerHTML;b.textContent='Tap again to confirm';
- setTimeout(()=>{if(b.dataset.was){b.innerHTML=b.dataset.was;delete b.dataset.was}},3000);
+ if(b.dataset.was){const was=b.dataset.was;delete b.dataset.was;b.innerHTML=was;b.classList.remove('confirm');f();save();render();return}
+ b.dataset.was=b.innerHTML;b.textContent='Tap again to confirm';b.classList.add('confirm');
+ setTimeout(()=>{if(b.dataset.was){b.innerHTML=b.dataset.was;delete b.dataset.was;b.classList.remove('confirm')}},3000);
 }
 $('del').onclick=()=>sure($('del'),()=>{
  const v=view();if(!v)return;
