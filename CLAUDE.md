@@ -8,7 +8,7 @@ Church Chords is an offline guitar chord sheet tool: import song sheets (PDF or 
 
 ## Commands
 
-Requires Go (`go.mod` declares 1.22.2). There are no tests, linter config, or frontend build step, and the folder is not a git repository.
+Requires Go (`go.mod` declares 1.22.2). There are no tests, linter config, or frontend build step. The GitHub repo is public: the signing key, song sheets (`sets/`) and built files are in `.gitignore` and must stay out.
 
 ```sh
 # Desktop build, no console window
@@ -21,7 +21,7 @@ go run . -web -addr :8765      # also reachable by other devices on the network
 go vet ./...
 ```
 
-`web/` is embedded with `go:embed`, so changes to the HTML or JS only reach the executables after rebuilding **both**. The checked-in `.exe` files are what the user runs.
+`web/` is embedded with `go:embed`, so changes to the HTML or JS only reach the executables after rebuilding **both**. The `.exe` files in the folder are what the user runs.
 
 ## Architecture
 
