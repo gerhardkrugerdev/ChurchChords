@@ -59,7 +59,7 @@ To try it without a device: serve `web/` over HTTP, open the Add song dialog in 
 
 ## UI modes
 
-Tablet-first and touch operated: keep targets large. `render` redraws everything from state. `tab` (`songs`/`sets`) selects the mode, `detail` opens a song over a list, and `body.play` is Play mode; CSS classes on `body` decide which panes show. The song list pane is shared by Songs and Set builder. The header has **Add** (a chooser: add one song, or import files) and **Settings** (a dialog holding Back up and future app-wide options).
+Tablet-first and touch operated: keep targets large. `render` redraws everything from state. `tab` (`songs`/`sets`) selects the mode, `detail` opens a song over a list, and `body.play` is Play mode; CSS classes on `body` decide which panes show. The song list pane is shared by Songs and Set builder. The header has **Add** (a chooser: add one song, or import files) and **Settings** (a dialog holding Back up, Help and About).
 
 ## Persistence and sharing
 
