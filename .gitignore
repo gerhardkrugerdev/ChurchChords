@@ -15,3 +15,4 @@ churchchords-backup*.json
 *.idsig
 *.mp4
 android/build/
+android/build-count.txt

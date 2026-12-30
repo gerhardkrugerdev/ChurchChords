@@ -35,9 +35,20 @@ if (-not (Test-Path $keystore)) {
 
 # higher for every build, so a newer one installs over an older one
 $version = [int]((Get-Date).ToUniversalTime() - [datetime]'2026-01-01').TotalMinutes
+# the version name is the day and how many times it has been built that day: yyyy.MM.dd.xx
+$day = Get-Date -Format 'yyyy.MM.dd'
+$count = 0
+$countFile = "$here\build-count.txt"
+if (Test-Path $countFile) {
+    $last = (Get-Content $countFile -Raw).Trim() -split ' '
+    if ($last[0] -eq $day) { $count = [int]$last[1] }
+}
+$count++
+Set-Content $countFile "$day $count" -Encoding ascii -NoNewline
+$name = "$day.$($count.ToString('00'))"
 $link = @('link', '-o', "$out\unaligned.apk", '-I', $android, '--manifest', "$here\AndroidManifest.xml",
     '--min-sdk-version', '29', '--target-sdk-version', '35',
-    '--version-code', $version, '--version-name', (Get-Date -Format 'yyyy.MM.dd'))
+    '--version-code', $version, '--version-name', $name)
 if ($Debug) { $link += '--debug-mode' }
 
 Invoke-Tool "$bt\aapt2.exe" compile --dir "$out\res" -o "$out\res.zip"

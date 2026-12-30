@@ -86,7 +86,7 @@ h1{display:flex;align-items:center;gap:8px}
 dialog{width:min(46rem,96vw);max-height:94%;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0008}dialog>input,textarea{width:100%;margin-bottom:8px}
 textarea{font:15px/1.35 Consolas,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;white-space:pre;resize:vertical}
-#addNote{margin-bottom:8px;color:var(--mute)}.end{position:sticky;bottom:-14px;justify-content:flex-end;margin:0;padding:8px 0;background:var(--bg)}
+#addNote{margin-bottom:8px;color:var(--mute)}#addPickSay,#settingsSay{margin:0 0 12px;color:var(--mute)}#about{color:var(--mute);margin-bottom:12px}#about b{color:var(--ink);font-size:1.1rem}#about a{color:var(--head);display:inline-block;padding:8px 0}.end{position:sticky;bottom:-14px;justify-content:flex-end;margin:0;padding:8px 0;background:var(--bg)}
 #newPreview{font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
 @media(max-width:760px){h1 span{display:none}}
 @media(max-width:640px){h1{flex:none}header button,header .file{flex:1;min-width:0;flex-direction:column;gap:0;padding:4px 2px;font-size:.75rem;white-space:nowrap}}
@@ -116,12 +116,11 @@ main,body.sets main,body.sets.detail main{display:block;height:auto;padding:0}#p
 body.printset main{display:none!important}body.printset #print{display:block}
 #print h2{margin:0 0 4px;font-size:1.5em}.page{break-before:page;font-size:var(--fs,19px)}.row{break-inside:avoid}.sec{break-after:avoid}}
 </style></head><body>
-<svg hidden xmlns="http://www.w3.org/2000/svg"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M3 20a6 6 0 0 1 12 0M16 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500A6 6 0 0 1 21 20"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h11M3 12h11M3 18h7"/><circle cx="17" cy="17" r="3"/><path d="M20 17V6l2 2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7M10 11v6m4-6v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.500h4.500"/></symbol><symbol id="i-tuner" viewBox="0 0 24 24"><path d="M8 3v7a4 4 0 0 0 8 0V3M12 14v7"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol></svg>
+<svg hidden xmlns="http://www.w3.org/2000/svg"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M3 20a6 6 0 0 1 12 0M16 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500A6 6 0 0 1 21 20"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h11M3 12h11M3 18h7"/><circle cx="17" cy="17" r="3"/><path d="M20 17V6l2 2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7M10 11v6m4-6v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.500h4.500"/></symbol><symbol id="i-tuner" viewBox="0 0 24 24"><path d="M8 3v7a4 4 0 0 0 8 0V3M12 14v7"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol></svg>
 <header><h1><svg class="i" aria-hidden="true"><use href="#i-music"/></svg> <span>Church Chords</span></h1>
 <button id="sessionBtn" hidden><svg class="i" aria-hidden="true"><use href="#i-share"/></svg> <span id="sessionLabel">Session</span></button>
-<button id="addSong"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Add song</button>
-<button id="backup"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg> Back up</button>
-<label class="file"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg> Import<input id="pdf" type="file" accept=".pdf,.docx,.doc,.json" multiple></label></header>
+<button id="addSong"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Add</button>
+<button id="settingsBtn"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg> Settings</button></header>
 <div id="joined" role="status" hidden><svg class="i" aria-hidden="true"><use href="#i-people"/></svg><span id="joinedCount"></span></div>
 <main>
 <section id="libPane" aria-label="Song search">
@@ -164,6 +163,19 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <div id="addNote" role="status"></div>
 <div id="newPreview"></div>
 <div class="acts end"><button id="cancelAdd">Cancel</button><button id="saveSong" class="primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> <span id="saveLabel">Save song</span></button></div>
+</dialog>
+<dialog id="addPickDlg" aria-label="Add songs">
+<p id="addPickSay">Add one song, or import song sheets, a set or a backup.</p>
+<div class="acts"><button id="pickAdd" class="primary"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Add a song</button><label class="file"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg> Import files<input id="pdf" type="file" accept=".pdf,.docx,.doc,.json" multiple></label></div>
+<div class="acts end"><button id="cancelPick">Cancel</button></div>
+</dialog>
+<dialog id="settingsDlg" aria-label="Settings">
+<h3>Settings</h3>
+<p id="settingsSay">Back up saves a copy of all your songs and sets to Downloads.</p>
+<div class="acts"><button id="backup"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg> Back up</button></div>
+<h3>About</h3>
+<div id="about"><b>Church Chords</b><br><span id="appVersion"></span><br><a href="https://github.com/gerhardkrugerdev/ChurchChords">github.com/gerhardkrugerdev/ChurchChords</a></div>
+<div class="acts end"><button id="closeSettings" class="primary">Done</button></div>
 </dialog>
 <dialog id="tuner" aria-label="Guitar tuner">
 <div id="note"></div>
@@ -343,7 +355,7 @@ function renderLibrary(){
  const q=$('search').value.trim().toLowerCase(),set=curSet(),box=$('songList');
  const hit=s=>!q||(s.title+' '+s.rows.map(r=>r.l||'').join(' ')).toLowerCase().replace(/\s+/g,' ').includes(q);
  const list=sorted().filter(hit);box.textContent='';
- if(!list.length)el('div','empty',box,songs.length?'No song matches that search.':'Your library is empty. Tap Import to add PDF or Word song sheets.');
+ if(!list.length)el('div','empty',box,songs.length?'No song matches that search.':'Your library is empty. Tap Add to import PDF or Word song sheets.');
  for(const s of list){
   const row=el('div','item',box);row.setAttribute('aria-current',tab==='songs'&&songs[cur]===s);
   const b=btn(row,'',()=>{
@@ -398,7 +410,7 @@ function render(){
  sheet.textContent='';sheet.style.setProperty('--fs',size+'px');
  const [at,last]=place();$('pPrev').disabled=at<=0;$('pNext').disabled=at>=last;
  $('bar').hidden=!v;
- if(!v){el('div','empty',sheet,songs.length?'Tap a song to see it here.':'Import a song sheet to get started.');return}
+ if(!v){el('div','empty',sheet,songs.length?'Tap a song to see it here.':'Add or import a song sheet to get started.');return}
  const {song:s,opt:o}=v,orig=num(s.key),key=keyOf(s,o);
  $('up').disabled=$('down').disabled=$('key').disabled=following(); // the leader sets the key
  if(play){
@@ -556,7 +568,7 @@ $('pDown').onclick=()=>(restUntil=performance.now()+800,scrollBy)({top:innerHeig
 addEventListener('keydown',e=>{if(e.key==='Escape')stopPlay()});
 // the Android back button: true means it was used here
 function goBack(){
- for(const d of [$('addDlg'),$('tuner'),$('sessionDlg')])if(d.open){d.close();return true}
+ for(const d of [$('addPickDlg'),$('addDlg'),$('tuner'),$('sessionDlg'),$('settingsDlg')])if(d.open){d.close();return true}
  if(following()){sessionDialog();return true}
  if(document.body.classList.contains('play')){stopPlay();return true}
  if(detail){detail=false;render();return true}
@@ -604,9 +616,18 @@ function download(fileName,text,share){
 $('share').onclick=()=>{
  const set=curSet(),ids=new Set(set.items.map(i=>i.id));
  const ok=download(`${set.date} ${set.name}.json`,pack(songs.filter(s=>ids.has(s.id)),[set]),true);
- toast(ok?'Set file saved to your Downloads. The other person adds it with Import.':'The set file could not be saved.');
+ toast(ok?'Set file saved to your Downloads. The other person adds it with Add, then Import files.':'The set file could not be saved.');
 };
-$('backup').onclick=()=>toast(download('churchchords-backup.json',pack(songs,sets))?`Backed up ${songs.length} songs and ${sets.length} sets to your Downloads.`:'The backup could not be saved.');
+$('settingsBtn').onclick=()=>{
+ $('appVersion').textContent=window.Android?`Version ${Android.appVersion()}`:'Development build'; // the APK's version name, yyyy.MM.dd.xx
+ $('settingsDlg').showModal();
+};
+$('closeSettings').onclick=()=>$('settingsDlg').close();
+$('backup').onclick=()=>{
+ const ok=download('churchchords-backup.json',pack(songs,sets));
+ $('settingsDlg').close();
+ toast(ok?`Backed up ${songs.length} songs and ${sets.length} sets to your Downloads.`:'The backup could not be saved.');
+};
 
 // The Android app calls this when a set file is opened from WhatsApp or another app.
 function openShared(text){
@@ -687,6 +708,7 @@ async function importFiles(files){
  $('msg').textContent=[`Added ${added} songs`+(updated?`, updated ${updated}`:'')+(setCount?`, imported ${setCount} set`:'')+'.',...failed].join(' ');
 }
 $('pdf').onchange=async e=>{
+ $('addPickDlg').close();
  clearTimeout(toastTimer);$('msg').textContent='Reading…';
  await importFiles([...e.target.files]);
  e.target.value='';

@@ -16,7 +16,7 @@ Playing together needs a newer build than release 1.0.
 
 ## Adding songs
 
-**From PDF or Word files.** Tap **Import** and pick `.pdf` or `.docx` files.
+**From PDF or Word files.** Tap **Add**, then **Import files**, and pick `.pdf` or `.docx` files.
 
 - Start each song title with `*` to hold several songs in one file. A file with
   no `*` is taken as one song, named after the file.
@@ -24,11 +24,11 @@ Playing together needs a newer build than release 1.0.
 - Scanned pages have no text and can't be read. Old `.doc` files need to be
   saved as `.docx` first.
 
-**One at a time.** Tap **Add song**, then either paste chords (on the line above
+**One at a time.** Tap **Add**, then **Add a song**, then either paste chords (on the line above
 the words), paste an Ultimate Guitar link and tap **Get**, or photograph a
 sheet. Check the preview and save.
 
-**From a photo (beta).** In **Add song**, tap **Take photo** (or **Photo from gallery**)
+**From a photo (beta).** In **Add a song**, tap **Take photo** (or **Photo from gallery**)
 and choose the language. The app reads the page without internet and puts the
 chords over the words in the box, where you correct it. It makes mistakes, so
 compare each line with the sheet, chords especially. This feature is still
@@ -71,8 +71,8 @@ recorded or sent anywhere.
 ## Sharing a set
 
 In **Set builder**, tap **Share set** and choose WhatsApp or another app. The
-other person taps the file and opens it with Church Chords, or picks it with
-**Import**.
+other person taps the file and opens it with Church Chords, or taps **Add**,
+then **Import files**.
 
 Songs they already have are kept as they are. Sending the same set again
 replaces their copy of that set.
@@ -101,8 +101,9 @@ manage fewer. Anyone nearby with the app can join while a session is running.
 
 ## Keeping your songs
 
-Each device has its own library, and uninstalling the app removes it. Tap
-**Back up** now and then to save a copy to Downloads; **Import** restores it.
+Each device has its own library, and uninstalling the app removes it. Open
+**Settings** in the header and tap **Back up** now and then to save a copy to
+Downloads; **Add** → **Import files** restores it.
 
 ## Build
 

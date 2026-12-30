@@ -66,10 +66,13 @@ function preview(){
 }
 const note=t=>$('addNote').textContent=t;
 
-$('addSong').onclick=()=>{
+const openAdd=()=>{
  $('link').value=$('newTitle').value=$('newText').value='';$('newKey').value='';$('newCapo').value=0;
  note('');preview();$('addDlg').showModal();
 };
+$('addSong').onclick=()=>$('addPickDlg').showModal();
+$('pickAdd').onclick=()=>{$('addPickDlg').close();openAdd()};
+$('cancelPick').onclick=()=>$('addPickDlg').close();
 $('cancelAdd').onclick=()=>$('addDlg').close();
 for(const id of ['newTitle','newText','newKey','newCapo'])$(id).oninput=preview;
 $('getLink').onclick=async()=>{

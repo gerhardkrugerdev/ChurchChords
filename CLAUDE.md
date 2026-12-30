@@ -15,15 +15,17 @@ powershell -ExecutionPolicy Bypass -File android\build.ps1          # writes Chu
 powershell -ExecutionPolicy Bypass -File android\build.ps1 -Debug   # allows DevTools over adb
 ```
 
-The build tools (JDK, SDK) live in `%LOCALAPPDATA%\ChurchChords-android-tools` (`jdk`, `sdk`, `cli`); the script expects them there and does not install them. It copies `web/` into the APK's assets, so any change under `web/` or `android/` needs a rebuild. The version code is minutes since 2026-01-01, so each build installs over the previous one as long as it is signed with the same key. Min SDK is 29 (Android 10).
+The build tools (JDK, SDK) live in `%LOCALAPPDATA%\ChurchChords-android-tools` (`jdk`, `sdk`, `cli`); the script expects them there and does not install them. It copies `web/` into the APK's assets, so any change under `web/` or `android/` needs a rebuild. The version code is minutes since 2026-01-01, so each build installs over the previous one as long as it is signed with the same key. The version name is `yyyy.MM.dd.xx`, where `xx` counts the builds made that day (kept in `android/build-count.txt`, git-ignored); Settings → About shows it via `Bridge.appVersion()`. Min SDK is 29 (Android 10).
 
-The page guards `window.Android`, so layout and logic work can be tried by serving `web/` from a local HTTP server; saving, printing, song-page fetching, Back handling and band sessions only work in the APK.
+The page guards `window.Android`, so layout and logic work can be tried by serving `web/` from a local HTTP server (`python -m http.server -d web`, then open `http://localhost:8000`); saving, printing, song-page fetching, Back handling and band sessions only work in the APK.
 
 ## Architecture
 
 - `android/src/.../MainActivity.java` is a WebView wrapper that serves `web/` from inside the APK and does what a WebView can't: save and share files, print, pick files, handle Back, fetch a song page, allow the microphone, and run band sessions (`Session.java`).
 - `web/index.html` is the application (CSS, markup, JS in one file); `web/docx.js` reads Word files. `pdf.min.js` and `pdf.worker.min.js` are vendored PDF.js. The app must keep working without internet, so don't add CDN dependencies.
-- The page and Java call each other (`window.Android.saveFile`/`print`/`fetchPage`/`discardPhoto`; `goBack()`, `openShared()`, `pageFetched()`); keep both sides in step. The scripts are plain `<script>`s sharing one global scope, so a new top-level name must not clash with one in another file (a duplicate `let`/`const`/`function` stops the later file from running at all).
+- The page and Java call each other (`window.Android.saveFile`/`print`/`fetchPage`/`discardPhoto`/`deviceName`/`session*`; `goBack()`, `openShared()`, `pageFetched()`, `sessionEvent()`; Java also dispatches `afterprint` when printing ends); keep both sides in step.
+- The scripts are plain `<script>`s sharing one global scope, so a new top-level name must not clash with one in another file (a duplicate `let`/`const`/`function` stops the later file from running at all). Load order is `docx.js`, then `index.html`'s inline script, then `add.js`, `ocr.js`, `tuner.js`, `session.js`, which use the inline script's helpers. `session.js` wraps `render`, so every redraw while leading also broadcasts the set. `chordTokens` is shared by PDF/Word parsing, pasted text and photo import, so check all three after changing it.
+- `MainActivity.Assets` only knows the MIME types for `.html`, `.js` and `.png`; anything else is served as `text/plain`, so a new `.css`, `.wasm` or `.svg` file needs an entry there.
 - Files are served at `https://appassets.androidplatform.net/`. Changing that origin loses saved libraries, as does a new signing key (`android/signing.keystore`, keep it private).
 
 ### Song pipeline in `index.html`
@@ -33,7 +35,7 @@ The page guards `window.Android`, so layout and logic work can be tried by servi
 3. `view` picks what is on screen: a library song, or a set item whose `shift`/`capo`/`level` override the song's. `chord` transposes and simplifies at display time. Stored songs keep the original chords; `shift`, `capo` and `level` are per-song settings. The displayed chord is `shift - capo`, spelled with sharps or flats according to the shape key.
 4. `drawSong` (screen and set PDF) splits each lyric into word spans so chords stay above their syllables when lines wrap.
 
-The header skip list in `parse` (`VERWERK`, `LOFPRYSING`, `Musiek:` and so on) and the section words are tuned to the church's own PDF layout, which is partly Afrikaans. Check parser changes against a real song PDF; none is included in the repository.
+The header skip list in `parse` (`VERWERK`, `LOFPRYSING`, `Musiek:` and so on) and the section words are tuned to the church's own PDF layout, which is partly Afrikaans. Check parser changes against a real song PDF; none is in the repository, but local samples may be in `sets/` (git-ignored, never commit them).
 
 ## Add song
 
@@ -53,17 +55,18 @@ To try it without a device: serve `web/` over HTTP, open the Add song dialog in 
 
 ## Band session
 
-`web/session.js` holds the logic and `Session.java` the Bluetooth (BLE advertisement with the L2CAP port and leader name, then unpaired L2CAP with length-prefixed JSON, leader to members only). Messages are `{t:'set',set,songs,at}`, `{t:'at',at}` and `{t:'end'}`; page and Java talk through `Android.session*` and `sessionEvent()`. The set carries the leader's key shifts but no capo: each member's capo, chord level and speed are in `mine`, keyed by song title. Received data is untrusted. Testing Java changes end to end needs two Android devices.
+`web/session.js` holds the logic and `Session.java` the Bluetooth (BLE advertisement with the L2CAP port and leader name, then unpaired L2CAP with length-prefixed JSON, leader to members only). Messages are `{t:'set',set,songs,at}`, `{t:'at',at}` and `{t:'end'}`; page and Java talk through `Android.session*` and `sessionEvent()`. The set carries the leader's key shifts but no capo: each member's capo, chord level and speed are in `mine`, keyed by song title. Members keep a copy of the leader's set through `importData`, which replaces a set with the same id. A session takes at most seven members (`MOST` in `Session.java`). Received data is untrusted. Testing Java changes end to end needs two Android devices.
 
 ## UI modes
 
-Tablet-first and touch operated: keep targets large. `render` redraws everything from state. `tab` (`songs`/`sets`) selects the mode, `detail` opens a song over a list, and `body.play` is Play mode; CSS classes on `body` decide which panes show. The song list pane is shared by Songs and Set builder.
+Tablet-first and touch operated: keep targets large. `render` redraws everything from state. `tab` (`songs`/`sets`) selects the mode, `detail` opens a song over a list, and `body.play` is Play mode; CSS classes on `body` decide which panes show. The song list pane is shared by Songs and Set builder. The header has **Add** (a chooser: add one song, or import files) and **Settings** (a dialog holding Back up and future app-wide options).
 
 ## Persistence and sharing
 
-The library lives in `localStorage` under `chords` as `{songs, cur, size, sets, tab, setId, pos, mine, me}`; a song is `{id, title, key, rows, shift, capo, level}`, a set is `{id, name, date, items: [{id, shift, capo, level}]}`.
+The library lives in `localStorage` under `chords` as `{songs, cur, size, sets, tab, setId, pos, mine, me}`; a song is `{id, title, key, rows, shift, capo, level, speed}`, a set is `{id, name, date, items: [{id, shift, capo, level, speed}]}`; `rows` are `{sec}` headings or `{l, c: [[charIndex, chord]]}` lines. `speed` is the per-song auto-scroll speed.
 
 - Keep changes to this shape compatible with already saved libraries (the first version had no ids or sets).
+- `settings()` and `goodRow()` filter imported data, so a new field is silently dropped from set files, backups and band sessions until it is added there; check `addToSet`, `storeSong`, `broadcast` and `takeSet` too.
 - Each phone or tablet has its own library. Set files and backups (same JSON format, `importData`) are how data moves.
 - Songs match by title. Re-importing a PDF/Word song replaces its content but keeps its id and sounding key; importing a set file or backup never overwrites an existing song.
 - Imported JSON comes from other people: validate it, and render with `textContent` only.

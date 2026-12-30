@@ -161,7 +161,19 @@ public class MainActivity extends Activity {
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-            return !HOST.equals(request.getUrl().getHost());
+            Uri url = request.getUrl();
+            if (HOST.equals(url.getHost())) return false;
+            // the repo link in Settings goes to the browser; the app itself never browses
+            String path = url.getPath();
+            if ("https".equals(url.getScheme()) && "github.com".equals(url.getHost())
+                    && path != null && path.startsWith("/gerhardkrugerdev/ChurchChords")) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, url));
+                } catch (android.content.ActivityNotFoundException e) {
+                    // no browser installed
+                }
+            }
+            return true;
         }
     }
 
@@ -346,6 +358,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String deviceName() {
             return Build.MODEL;
+        }
+
+        /** The app's version, for the Settings screen. */
+        @JavascriptInterface
+        public String appVersion() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (PackageManager.NameNotFoundException e) {
+                return "";
+            }
         }
 
         /** The page has read the photo it was given: take the camera's copy out of the gallery. */
