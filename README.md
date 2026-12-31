@@ -12,7 +12,7 @@ allow installing from that source. You can also [build it](#build) yourself.
 
 The screen stays on while the app is open.
 
-Playing together needs a newer build than release 1.0.
+Photo import and Find key need a newer build than release 1.1.
 
 ## Adding songs
 
@@ -60,7 +60,7 @@ the original.
 - **Up** and **Down** move through the song.
 - **Auto** scrolls by itself. Use **-** and **+** for the speed, which is
   remembered for each song. A finger resting on the chart holds it still.
-- **Key** shows the key, capo, text size and tuner controls.
+- **Key** shows the key, capo, text size, tuner and Find key controls.
 
 ### Tuner
 
