@@ -80,6 +80,18 @@ body.play #playhead{display:block;margin:0 4px 6px;color:var(--mute);font-size:.
 body.play #toast{bottom:96px}
 body.play #playbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--nav)}
 #playbar button{flex:1;min-width:0;min-height:68px;padding:4px;font-size:1.15rem;font-weight:700}
+/* chord shapes: a column down the right in Play mode, or one chord at a time when a chord is tapped */
+#shapes,#peek,#pShapes{display:none}
+body.play #pShapes{display:inline-flex}
+body.play.shapes #shapes{display:flex;flex-direction:column;gap:6px;position:fixed;top:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:112px;padding:6px;overflow:auto;overscroll-behavior:contain;background:var(--card);border-left:1px solid var(--line)}
+body.play.shapes main{max-width:none;padding-right:120px}body.play.shapes #joined{right:120px}
+#shapes>button{flex:none;min-height:48px;padding:2px}
+.shape{flex:none;text-align:center}.shape b{display:block;color:var(--chord);font-size:1.15rem}.shape small{display:block;color:var(--mute);font-size:.75rem;line-height:1.2}
+.shape svg{display:block;width:100%;max-width:112px;margin:auto;fill:currentColor;font-size:11px}
+body.play #sheet .c{cursor:pointer}
+body.play #peek:not(:empty){display:flex;gap:10px;position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:6;max-width:94vw;padding:10px;overflow:auto;background:var(--card);border:2px solid var(--head);border-radius:16px;box-shadow:0 4px 18px #0006}
+#peek .shape{width:118px}
+@media(max-width:500px){body.play #pShapes,body.play.shapes #shapes{display:none}body.play.shapes main{padding-right:8px}body.play.shapes #joined{right:8px}}
 .i{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 button,.file{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .item>.name{justify-content:space-between}.card .name{justify-content:flex-start}
@@ -118,12 +130,12 @@ body:not(.play) #joined{display:none}body.play #joined:not([hidden])~main #playh
 #strings button.near{border:3px solid var(--head)}
 #tuner.good #note,#tuner.good #tuneSay{color:var(--good)}#tuner.good #needle{background:var(--good)}
 @media print{html,body{background:#fff!important;padding:0}:root:not(#x){color-scheme:light;--card:#fff;--ink:#000;--mute:#555;--chord:#b00;--head:#000;--soft:#fff;--line:#bbb;--bg:#fff}
-header,#tabs,#toast,#speedbar,#libPane,#setPane,#back,.bar,#playbar,#playhead{display:none!important}
+header,#tabs,#toast,#speedbar,#shapes,#peek,#libPane,#setPane,#back,.bar,#playbar,#playhead{display:none!important}
 main,body.sets main,body.sets.detail main{display:block;height:auto;padding:0}#preview{display:block!important;overflow:visible}#sheet{border:0;padding:0}
 body.printset main{display:none!important}body.printset #print{display:block}
 #print h2{margin:0 0 4px;font-size:1.5em}.page{break-before:page;font-size:var(--fs,19px)}.row{break-inside:avoid}.sec{break-after:avoid}}
 </style></head><body>
-<svg hidden xmlns="http://www.w3.org/2000/svg"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M3 20a6 6 0 0 1 12 0M16 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500A6 6 0 0 1 21 20"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h11M3 12h11M3 18h7"/><circle cx="17" cy="17" r="3"/><path d="M20 17V6l2 2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7M10 11v6m4-6v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.500h4.500"/></symbol><symbol id="i-tuner" viewBox="0 0 24 24"><path d="M8 3v7a4 4 0 0 0 8 0V3M12 14v7"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.5 2.3c-.7.35-1.1 1-1.1 1.8v.3"/><path d="M12 17.2h.01"/></symbol></svg>
+<svg hidden xmlns="http://www.w3.org/2000/svg"><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM12 4v16M5 9h14M5 14h14"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M3 20a6 6 0 0 1 12 0M16 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500A6 6 0 0 1 21 20"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h11M3 12h11M3 18h7"/><circle cx="17" cy="17" r="3"/><path d="M20 17V6l2 2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7M10 11v6m4-6v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.500h4.500"/></symbol><symbol id="i-tuner" viewBox="0 0 24 24"><path d="M8 3v7a4 4 0 0 0 8 0V3M12 14v7"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.5 2.3c-.7.35-1.1 1-1.1 1.8v.3"/><path d="M12 17.2h.01"/></symbol></svg>
 <header><h1><svg class="i" aria-hidden="true"><use href="#i-music"/></svg> <span>Church Chords</span></h1>
 <button id="sessionBtn" hidden><svg class="i" aria-hidden="true"><use href="#i-share"/></svg> <span id="sessionLabel">Session</span></button>
 <button id="addSong"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Add</button>
@@ -158,8 +170,10 @@ body.printset main{display:none!important}body.printset #print{display:block}
 </section>
 </main>
 <nav id="tabs"><button id="tabSongs"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Songs</button><button id="tabSets"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Set builder</button><button id="tabPlay"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play</button><button id="tabTuner"><svg class="i" aria-hidden="true"><use href="#i-tuner"/></svg>Tuner</button><button id="tabKey"><svg class="i" aria-hidden="true"><use href="#i-music"/></svg>Find key</button></nav>
+<aside id="shapes" aria-label="Chord shapes"></aside>
+<div id="peek" role="status"></div>
 <div id="speedbar"><button id="slower" aria-label="Scroll slower"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="speed"></b><button id="faster" aria-label="Scroll faster"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
-<div id="playbar"><button id="exit"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Exit</button><button id="pPrev"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Previous</button><button id="pUp"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Up</button><button id="pDown"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Down</button><button id="pAuto" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-auto"/></svg>Auto</button><button id="pNext"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg>Next</button><button id="pTools"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg>Key</button></div>
+<div id="playbar"><button id="exit"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Exit</button><button id="pPrev"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Previous</button><button id="pUp"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Up</button><button id="pDown"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Down</button><button id="pAuto" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-auto"/></svg>Auto</button><button id="pNext"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg>Next</button><button id="pTools"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg>Key</button><button id="pShapes" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>Shapes</button></div>
 <div id="toast" role="status"><span id="msg"></span><button id="asSet" hidden>Save as Sunday set</button><button id="closeToast" aria-label="Close message"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
 <dialog id="addDlg" aria-label="Add song">
 <div class="fields"><input id="link" type="url" placeholder="Ultimate Guitar link" aria-label="Song link"><button id="getLink">Get</button></div>
@@ -198,7 +212,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <h3>Changing a song</h3>
 <p>Open a song and use the key buttons, <b>Capo</b> (<b>Easiest</b> picks one for you), <b>Simple chords</b>, and A−/A+ for text size. <b>Reset</b> goes back to the original.</p>
 <h3>Playing</h3>
-<p><b>Play set</b> or <b>Play</b> shows the chart full screen. Previous and Next, or a swipe, change song. <b>Auto</b> scrolls by itself; − and + set the speed, remembered for each song.</p>
+<p><b>Play set</b> or <b>Play</b> shows the chart full screen. Chord shapes run down the right side: <b>Hide</b> or <b>Shapes</b> removes them, and tapping a chord shows its shape. Previous and Next, or a swipe, change song. <b>Auto</b> scrolls by itself; − and + set the speed, remembered for each song.</p>
 <h3>Playing together</h3>
 <p>Open a set in Set builder and tap <b>Start session</b> to lead. Band members tap <b>Session</b>, then <b>Join</b>. Everyone follows the leader's song and key; capo, chord level, text size and scrolling stay each member's own.</p>
 <h3>Tuner</h3>
@@ -235,6 +249,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <script src="ocr/tesseract.min.js"></script>
 <script src="pdf.worker.min.js"></script>
 <script src="docx.js"></script>
+<script src="shapes.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const SH='C C# D D# E F F# G G# A A# B'.split(' '),FL='C Db D Eb E F Gb G Ab A Bb B'.split(' ');
@@ -246,11 +261,12 @@ const name=(n,k)=>([1,3,5,8,10].includes(k)?FL:SH)[(n%12+12)%12];
 let songs=[],cur=0,size=17,sets=[],tab='songs',setId='',pos=0;
 let mine={},me=''; // in a session: my capo, chord level and speed per song title, and my name
 let theme=''; // 'light' or 'dark'; empty follows the device
+let shapes=true; // the column of chord shapes in Play mode
 let live=null; // a band session, see session.js
-try{const d=JSON.parse(localStorage.getItem('chords'));if(d){songs=d.songs;cur=d.cur;size=d.size;sets=d.sets||[];tab=d.tab||tab;setId=d.setId||'';pos=d.pos||0;mine=d.mine||{};me=d.me||'';theme=d.theme||''}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem('chords'));if(d){songs=d.songs;cur=d.cur;size=d.size;sets=d.sets||[];tab=d.tab||tab;setId=d.setId||'';pos=d.pos||0;mine=d.mine||{};me=d.me||'';theme=d.theme||'';shapes=d.shapes!==false}}catch(e){}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 songs.forEach(s=>s.id||=uid()); // libraries saved by the first version have no ids
-const save=()=>{try{localStorage.setItem('chords',JSON.stringify({songs,cur,size,sets,tab,setId,pos,mine,me,theme}))}catch(e){$('msg').textContent='Could not save: storage is full or blocked. Use Back up now.'}};
+const save=()=>{try{localStorage.setItem('chords',JSON.stringify({songs,cur,size,sets,tab,setId,pos,mine,me,theme,shapes}))}catch(e){$('msg').textContent='Could not save: storage is full or blocked. Use Back up now.'}};
 const byId=id=>songs.find(s=>s.id===id);
 const curSet=()=>sets.find(s=>s.id===setId)||sets[0];
 const following=()=>live?.role==='join'&&!!live.set;
@@ -468,6 +484,9 @@ function render(){
  $('tabSongs').setAttribute('aria-pressed',!inSets);$('tabSets').setAttribute('aria-pressed',inSets);
  renderLibrary();renderSet();
  sheet.textContent='';sheet.style.setProperty('--fs',size+'px');
+ $('shapes').textContent=$('peek').textContent='';
+ document.body.classList.toggle('shapes',play&&shapes&&!!v); // before fit(): the column narrows the sheet
+ $('pShapes').setAttribute('aria-pressed',shapes);
  const [at,last]=place();$('pPrev').disabled=at<=0;$('pNext').disabled=at>=last;
  $('bar').hidden=!v;
  if(!v){el('div','empty',sheet,songs.length?'Tap a song to see it here.':'Add or import a song sheet to get started.');return}
@@ -484,7 +503,35 @@ function render(){
  $('delLabel').textContent=inSets?'Remove from set':'Remove song';
  drawSong(s,o,sheet);
  fit(sheet);
+ if(play&&shapes)showShapes(sheet);
 }
+
+// one chord with its shape
+function shapeCard(name,to){
+ const found=shapeFor(name);if(!found)return;
+ const card=el('div','shape',to);el('b','',card,name);
+ card.insertAdjacentHTML('beforeend',diagram(found.frets));
+ if(found.plain)el('small','',card,'simpler shape');
+ if(found.bass)el('small','',card,`bass ${found.bass}`);
+}
+const chordsIn=box=>[...box.querySelectorAll('.c')].flatMap(c=>c.textContent.split(' ')).filter(c=>CH.test(c));
+// every chord of the song on screen, once each, in the order they come
+function showShapes(sheet){
+ const box=$('shapes');
+ btn(box,'',()=>setShapes(false),'','Hide chord shapes').innerHTML=icon('x')+'Hide';
+ new Set(chordsIn(sheet)).forEach(name=>shapeCard(name,box));
+}
+function setShapes(on){shapes=on;save();render()}
+$('pShapes').onclick=()=>setShapes(!shapes);
+// tap a chord to see its shape; tap anywhere else to put it away
+let peekTimer;
+document.addEventListener('click',e=>{
+ const box=$('peek'),chord=e.target.closest('#sheet .c');
+ box.textContent='';clearTimeout(peekTimer);
+ if(!chord||!document.body.classList.contains('play'))return;
+ chord.textContent.split(' ').filter(c=>CH.test(c)).forEach(name=>shapeCard(name,box));
+ peekTimer=setTimeout(()=>box.textContent='',6000);
+});
 
 function fit(sheet){
  for(const row of sheet.querySelectorAll('.tight')){

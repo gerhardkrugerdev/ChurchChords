@@ -58,6 +58,9 @@ the original.
 - **Up** and **Down** move through the song.
 - **Auto** scrolls by itself. Use **-** and **+** for the speed, which is
   remembered for each song. A finger resting on the chart holds it still.
+- Chord shapes for the song run down the right side, as you play them with your
+  capo. **Hide** or **Shapes** removes them. Tap any chord to see its shape; on
+  a phone that is the only way, to leave room for the words.
 - **Key** shows the key, capo, text size, tuner and Find key controls.
 
 ### Tuner
