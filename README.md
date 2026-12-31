@@ -12,8 +12,6 @@ allow installing from that source. You can also [build it](#build) yourself.
 
 The screen stays on while the app is open.
 
-Photo import and Find key need a newer build than release 1.1.
-
 ## Adding songs
 
 **From PDF or Word files.** Tap **Add**, then **Import files**, and pick `.pdf` or `.docx` files.
