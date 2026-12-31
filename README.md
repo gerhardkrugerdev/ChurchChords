@@ -57,11 +57,18 @@ the original.
 - **Previous** and **Next**, or a swipe left or right, change song.
 - **Up** and **Down** move through the song.
 - **Auto** scrolls by itself. Use **-** and **+** for the speed, which is
-  remembered for each song. A finger resting on the chart holds it still.
+  remembered for each song. From the top of a song it waits five seconds before
+  it moves. A finger resting on the chart holds it still.
+- A strip at the top keeps your capo or key, your place and the next song in
+  view. The end of each song has a button for the next one.
+- A Bluetooth page-turn pedal that types arrow or page keys scrolls, then moves
+  to the next or previous song from the end or the top.
 - Chord shapes for the song run down the right side, as you play them with your
-  capo. **Hide** or **Shapes** removes them. Tap any chord to see its shape; on
+  capo. **Shapes** removes or restores them. Tap any chord to see its shape; on
   a phone that is the only way, to leave room for the words.
-- **Key** shows the key, capo, text size, tuner and Find key controls.
+- **Tools** opens the key, capo, text size, tuner and Find key controls over the
+  song. Play mode remembers its own text size.
+- **Exit** asks for a second tap.
 
 ### Tuner
 

@@ -63,11 +63,11 @@ To try it without a device: serve `web/` over HTTP, open the Add song dialog in 
 
 ## UI modes
 
-Tablet-first and touch operated: keep targets large. `render` redraws everything from state. `tab` (`songs`/`sets`) selects the mode, `detail` opens a song over a list, and `body.play` is Play mode (with `body.shapes` adding the chord shape column, a per-device `shapes` setting); CSS classes on `body` decide which panes show. The song list pane is shared by Songs and Set builder; the set list shows a chord-flow hint between songs (`setFlow`, sounding chords with the set's shifts). The header has **Add** (a chooser: add one song, or import files) and **Settings** (a dialog holding Back up, Help and About).
+Tablet-first and touch operated: keep targets large. `render` redraws everything from state. `tab` (`songs`/`sets`) selects the mode, `detail` opens a song over a list, and `body.play` is Play mode (with `body.shapes` adding the chord shape column, a per-device `shapes` setting). Play mode has its own text size, `playSize` (0 means a bit larger than `size`), and its `keydown` handler serves Bluetooth page-turn pedals; CSS classes on `body` decide which panes show. The song list pane is shared by Songs and Set builder; the set list shows a chord-flow hint between songs (`setFlow`, sounding chords with the set's shifts). The header has **Add** (a chooser: add one song, or import files) and **Settings** (a dialog holding Back up, Help and About).
 
 ## Persistence and sharing
 
-The library lives in `localStorage` under `chords` as `{songs, cur, size, sets, tab, setId, pos, mine, me, theme}`; a song is `{id, title, key, rows, shift, capo, level, speed}`, a set is `{id, name, date, items: [{id, shift, capo, level, speed}]}`; `rows` are `{sec}` headings or `{l, c: [[charIndex, chord]]}` lines. `speed` is the per-song auto-scroll speed. `theme` is `''` (follow the device), `light` or `dark`, set in Settings and not part of backups.
+The library lives in `localStorage` under `chords` as `{songs, cur, size, playSize, sets, tab, setId, pos, mine, me, theme}`; a song is `{id, title, key, rows, shift, capo, level, speed}`, a set is `{id, name, date, items: [{id, shift, capo, level, speed}]}`; `rows` are `{sec}` headings or `{l, c: [[charIndex, chord]]}` lines. `speed` is the per-song auto-scroll speed. `theme` is `''` (follow the device), `light` or `dark`, set in Settings and not part of backups.
 
 - Keep changes to this shape compatible with already saved libraries (the first version had no ids or sets).
 - `settings()` and `goodRow()` filter imported data, so a new field is silently dropped from set files, backups and band sessions until it is added there; check `addToSet`, `storeSong`, `broadcast` and `takeSet` too.

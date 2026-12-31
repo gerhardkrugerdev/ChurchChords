@@ -59,6 +59,8 @@ h3{margin:0 0 8px;font-size:1rem;color:var(--mute)}
 .c{color:var(--chord);font-weight:700;font-size:1.35em;line-height:1.2;min-height:1.2em;padding-right:.3em}
 /* on screen, chords hang above the words without pushing letters apart; fit() spaces any that would collide */
 #sheet .tight .s,#newPreview .tight .s{position:relative;padding-top:1.65em}#sheet .tight .c,#newPreview .tight .c{position:absolute;top:0;left:0;white-space:nowrap}
+#sheet .tight .s.bare,#newPreview .tight .s.bare{padding-top:0}.bare .c{display:none}
+#sheet .row{padding-left:1em}#sheet .row>.w:first-child{margin-left:-1em}
 .sec{font-size:.8em;font-weight:700;color:var(--head);margin:20px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
 .empty{color:var(--mute);padding:12px}
 /* narrow (tablet held upright, phones): one column, a song opens over the list */
@@ -74,24 +76,26 @@ body.play{padding-bottom:0}
 body.play header,body.play #tabs,body.play #libPane,body.play #setPane,body.play #back,body.play .edit{display:none!important}
 body.play main{display:block;height:auto;max-width:64rem;margin:auto;padding:8px 8px calc(96px + env(safe-area-inset-bottom,0px))}
 body.play #preview{display:block!important;overflow:visible}
-body.play #bar{display:none}body.play.tools #bar{display:flex}
+body.play #bar{display:none}body.play.tools #bar{display:flex;justify-content:center;position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;max-height:60vh;overflow:auto;margin:0;padding:10px;background:var(--card);border-top:2px solid var(--head);box-shadow:0 -4px 18px #0006}
 body.play #sheet{touch-action:pan-y pinch-zoom}
-body.play #playhead{display:block;margin:0 4px 6px;color:var(--mute);font-size:.95rem}
+body.play #playhead{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;position:sticky;top:0;z-index:2;margin:0 0 6px;padding:6px 4px;background:var(--bg);color:var(--mute);font-size:1.05rem}
+#playhead b{color:var(--ink)}#playhead .what{flex:1 1 0;min-width:4em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.upnext{display:flex;width:100%;margin-top:24px;min-height:64px;font-weight:700}
 body.play #toast{bottom:96px}
 body.play #playbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--nav)}
 #playbar button{flex:1;min-width:0;min-height:68px;padding:4px;font-size:1.15rem;font-weight:700}
 /* chord shapes: a column down the right in Play mode, or one chord at a time when a chord is tapped */
 #shapes,#peek,#pShapes{display:none}
 body.play #pShapes{display:inline-flex}
-body.play.shapes #shapes{display:flex;flex-direction:column;gap:6px;position:fixed;top:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:112px;padding:6px;overflow:auto;overscroll-behavior:contain;background:var(--card);border-left:1px solid var(--line)}
-body.play.shapes main{max-width:none;padding-right:120px}body.play.shapes #joined{right:120px}
-#shapes>button{flex:none;min-height:48px;padding:2px}
+body.play.shapes #shapes{display:flex;flex-direction:column;gap:2px;position:fixed;top:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:104px;padding:6px 4px;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;background:var(--card);border-left:1px solid var(--line)}
+body.play.shapes main{max-width:none;padding-right:112px}body.play.shapes #joined{right:112px}body.play.shapes.tools #bar{right:104px}
+#shapes .shape b{font-size:1.05rem;line-height:1.2}#shapes .shape svg{max-width:86px}
 .shape{flex:none;text-align:center}.shape b{display:block;color:var(--chord);font-size:1.15rem}.shape small{display:block;color:var(--mute);font-size:.75rem;line-height:1.2}
 .shape svg{display:block;width:100%;max-width:112px;margin:auto;fill:currentColor;font-size:11px}
 body.play #sheet .c{cursor:pointer}
 body.play #peek:not(:empty){display:flex;gap:10px;position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:6;max-width:94vw;padding:10px;overflow:auto;background:var(--card);border:2px solid var(--head);border-radius:16px;box-shadow:0 4px 18px #0006}
 #peek .shape{width:118px}
-@media(max-width:500px){body.play #pShapes,body.play.shapes #shapes{display:none}body.play.shapes main{padding-right:8px}body.play.shapes #joined{right:8px}}
+@media(max-width:500px){body.play #pShapes,body.play.shapes #shapes{display:none}body.play.shapes main{padding-right:8px}body.play.shapes #joined{right:8px}body.play.shapes.tools #bar{right:0}}
 .i{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 button,.file{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .item>.name{justify-content:space-between}.card .name{justify-content:flex-start}
@@ -109,6 +113,8 @@ textarea{font:15px/1.35 Consolas,monospace;color:var(--ink);background:var(--car
 #speedbar{display:none}
 body.play.scrolling #speedbar{display:flex;align-items:center;gap:12px;position:fixed;right:8px;bottom:calc(92px + env(safe-area-inset-bottom,0px));padding:8px;border-radius:16px;background:var(--nav);color:#fff;box-shadow:0 4px 18px #0006}
 body.play.scrolling main{padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))}
+body.play #playbar{gap:6px}#playbar button{font-size:.85rem;padding:4px 2px}#playbar #pDown,#playbar #pNext{flex:1.5}
+@media(max-width:500px){body.play #playbar{gap:3px;padding-left:4px;padding-right:4px}#playbar button{font-size:.72rem;padding:4px 0}#playbar #pDown,#playbar #pNext{flex:1.3}}
 #playbar button[aria-pressed=true]{background:#ffd166;border-color:#ffd166;color:#12324d}
 #print{display:none}
 #found{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}#sessionSay{margin:10px 0;font-weight:600}
@@ -173,7 +179,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <aside id="shapes" aria-label="Chord shapes"></aside>
 <div id="peek" role="status"></div>
 <div id="speedbar"><button id="slower" aria-label="Scroll slower"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="speed"></b><button id="faster" aria-label="Scroll faster"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
-<div id="playbar"><button id="exit"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Exit</button><button id="pPrev"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Previous</button><button id="pUp"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Up</button><button id="pDown"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Down</button><button id="pAuto" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-auto"/></svg>Auto</button><button id="pNext"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg>Next</button><button id="pTools"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg>Key</button><button id="pShapes" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>Shapes</button></div>
+<div id="playbar"><button id="exit"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Exit</button><button id="pPrev"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Previous</button><button id="pUp"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Up</button><button id="pDown"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Down</button><button id="pAuto" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-auto"/></svg>Auto</button><button id="pNext"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg>Next</button><button id="pTools"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg>Tools</button><button id="pShapes" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>Shapes</button></div>
 <div id="toast" role="status"><span id="msg"></span><button id="asSet" hidden>Save as Sunday set</button><button id="closeToast" aria-label="Close message"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
 <dialog id="addDlg" aria-label="Add song">
 <div class="fields"><input id="link" type="url" placeholder="Ultimate Guitar link" aria-label="Song link"><button id="getLink">Get</button></div>
@@ -212,7 +218,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <h3>Changing a song</h3>
 <p>Open a song and use the key buttons, <b>Capo</b> (<b>Easiest</b> picks one for you), <b>Simple chords</b>, and A−/A+ for text size. <b>Reset</b> goes back to the original.</p>
 <h3>Playing</h3>
-<p><b>Play set</b> or <b>Play</b> shows the chart full screen. Chord shapes run down the right side: <b>Hide</b> or <b>Shapes</b> removes them, and tapping a chord shows its shape. Previous and Next, or a swipe, change song. <b>Auto</b> scrolls by itself; − and + set the speed, remembered for each song.</p>
+<p><b>Play set</b> or <b>Play</b> shows the chart full screen. Chord shapes run down the right side: <b>Shapes</b> removes or restores them, and tapping a chord shows its shape. <b>Tools</b> changes key, capo and text size. Previous and Next, or a swipe, change song. <b>Auto</b> scrolls by itself; − and + set the speed, remembered for each song. A Bluetooth page-turn pedal scrolls, then moves on to the next song. <b>Exit</b> asks for a second tap.</p>
 <h3>Playing together</h3>
 <p>Open a set in Set builder and tap <b>Start session</b> to lead. Band members tap <b>Session</b>, then <b>Join</b>. Everyone follows the leader's song and key; capo, chord level, text size and scrolling stay each member's own.</p>
 <h3>Tuner</h3>
@@ -262,11 +268,12 @@ let songs=[],cur=0,size=17,sets=[],tab='songs',setId='',pos=0;
 let mine={},me=''; // in a session: my capo, chord level and speed per song title, and my name
 let theme=''; // 'light' or 'dark'; empty follows the device
 let shapes=true; // the column of chord shapes in Play mode
+let playSize=0; // text size in Play mode; 0 until changed there, meaning a bit larger than size
 let live=null; // a band session, see session.js
-try{const d=JSON.parse(localStorage.getItem('chords'));if(d){songs=d.songs;cur=d.cur;size=d.size;sets=d.sets||[];tab=d.tab||tab;setId=d.setId||'';pos=d.pos||0;mine=d.mine||{};me=d.me||'';theme=d.theme||'';shapes=d.shapes!==false}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem('chords'));if(d){songs=d.songs;cur=d.cur;size=d.size;sets=d.sets||[];tab=d.tab||tab;setId=d.setId||'';pos=d.pos||0;mine=d.mine||{};me=d.me||'';theme=d.theme||'';shapes=d.shapes!==false;playSize=d.playSize||0}}catch(e){}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 songs.forEach(s=>s.id||=uid()); // libraries saved by the first version have no ids
-const save=()=>{try{localStorage.setItem('chords',JSON.stringify({songs,cur,size,sets,tab,setId,pos,mine,me,theme,shapes}))}catch(e){$('msg').textContent='Could not save: storage is full or blocked. Use Back up now.'}};
+const save=()=>{try{localStorage.setItem('chords',JSON.stringify({songs,cur,size,sets,tab,setId,pos,mine,me,theme,shapes,playSize}))}catch(e){$('msg').textContent='Could not save: storage is full or blocked. Use Back up now.'}};
 const byId=id=>songs.find(s=>s.id===id);
 const curSet=()=>sets.find(s=>s.id===setId)||sets[0];
 const following=()=>live?.role==='join'&&!!live.set;
@@ -394,7 +401,10 @@ function drawSong(s,o,to){
    const cuts=[...new Set([a,...cs.map(c=>c[0]).filter(i=>i>a&&i<b),b])].sort((x,y)=>x-y);
    for(let j=0;j<cuts.length-1;j++){
     const seg=add('span','s','',word);
-    if(cs.length)add('span','c',cs.filter(c=>c[0]>=cuts[j]&&c[0]<cuts[j+1]).map(c=>c[1]).join(' '),seg);
+    if(cs.length){
+     const here=cs.filter(c=>c[0]>=cuts[j]&&c[0]<cuts[j+1]).map(c=>c[1]).join(' ');
+     add('span','c',here,seg);if(!here&&r.l)seg.classList.add('bare');
+    }
     if(r.l)add('span','',text.slice(cuts[j],cuts[j+1])||' ',seg);
    }
   }
@@ -483,18 +493,29 @@ function render(){
  document.body.classList.toggle('sets',inSets);document.body.classList.toggle('detail',detail);
  $('tabSongs').setAttribute('aria-pressed',!inSets);$('tabSets').setAttribute('aria-pressed',inSets);
  renderLibrary();renderSet();
- sheet.textContent='';sheet.style.setProperty('--fs',size+'px');
+ sheet.textContent='';sheet.style.setProperty('--fs',(play?playText():size)+'px');
  $('shapes').textContent=$('peek').textContent='';
  document.body.classList.toggle('shapes',play&&shapes&&!!v); // before fit(): the column narrows the sheet
  $('pShapes').setAttribute('aria-pressed',shapes);
+ $('pTools').setAttribute('aria-pressed',document.body.classList.contains('tools'));
  const [at,last]=place();$('pPrev').disabled=at<=0;$('pNext').disabled=at>=last;
  $('bar').hidden=!v;
  if(!v){el('div','empty',sheet,songs.length?'Tap a song to see it here.':'Add or import a song sheet to get started.');return}
  const {song:s,opt:o}=v,orig=num(s.key),key=keyOf(s,o);
  $('up').disabled=$('down').disabled=$('key').disabled=following(); // the leader sets the key
+ let next,nextKey='';
  if(play){
-  const next=v.set?(following()?live.songs.get(v.set.items[at+1]?.id):byId(v.set.items[at+1]?.id)):sorted()[at+1];
-  $('playhead').textContent=`${at+1} of ${last+1} · `+(next?`Next: ${next.title}`:'Last song');
+  const item=v.set?.items[at+1];
+  next=v.set?(following()?live.songs.get(item?.id):byId(item?.id)):sorted()[at+1];
+  if(next){
+   const then=!v.set?next:following()?{shift:item.shift,capo:mine[next.title.trim().toLowerCase()]?.capo||0}:item;
+   nextKey=keyText(next,then)+(o.capo&&!then.capo?', no capo':'');
+  }
+  const head=$('playhead');head.textContent='';
+  el('b','',head,o.capo?`Capo ${o.capo}`:`Key ${KEYS[key]}`);
+  el('span','',head,`${at+1} of ${last+1}`);
+  el('span','what',head,next?`Next: ${next.title}`:'Last song');
+  if(next)el('span','',head,`(${nextKey})`);
  }
  $('key').replaceChildren(...KEYS.map((k,i)=>new Option('Key '+k+(i===orig?' (original)':''),i,false,i===key)));
  $('capo').replaceChildren(...[...Array(10).keys()].map(i=>new Option(i?'Capo '+i:'No capo',i,false,i===o.capo)));
@@ -502,6 +523,7 @@ function render(){
  if($('del').dataset.was){$('del').innerHTML=$('del').dataset.was;delete $('del').dataset.was;$('del').classList.remove('confirm')}
  $('delLabel').textContent=inSets?'Remove from set':'Remove song';
  drawSong(s,o,sheet);
+ if(next)btn(sheet,`Next: ${next.title} (${nextKey})`,()=>step(1),'upnext');
  fit(sheet);
  if(play&&shapes)showShapes(sheet);
 }
@@ -518,7 +540,6 @@ const chordsIn=box=>[...box.querySelectorAll('.c')].flatMap(c=>c.textContent.spl
 // every chord of the song on screen, once each, in the order they come
 function showShapes(sheet){
  const box=$('shapes');
- btn(box,'',()=>setShapes(false),'','Hide chord shapes').innerHTML=icon('x')+'Hide';
  new Set(chordsIn(sheet)).forEach(name=>shapeCard(name,box));
 }
 function setShapes(on){shapes=on;save();render()}
@@ -568,13 +589,19 @@ $('best').onclick=()=>change((o,s)=>{
  }
 });
 $('reset').onclick=()=>change(o=>{o.shift=o.capo=o.level=0});
-$('small').onclick=()=>{size=Math.max(13,size-2);save();render()};
-$('big').onclick=()=>{size=Math.min(35,size+2);save();render()};
+const playText=()=>playSize||Math.min(35,size+4);
+function resize(by){
+ const play=document.body.classList.contains('play'),to=Math.max(13,Math.min(35,(play?playText():size)+by));
+ if(play)playSize=to;else size=to;
+ save();render();
+}
+$('small').onclick=()=>resize(-2);
+$('big').onclick=()=>resize(2);
 
 // first tap asks, second tap within 3 seconds does it; the button turns red while it asks
-function sure(b,f){
+function sure(b,f,ask='Tap again to confirm'){
  if(b.dataset.was){const was=b.dataset.was;delete b.dataset.was;b.innerHTML=was;b.classList.remove('confirm');f();save();render();return}
- b.dataset.was=b.innerHTML;b.textContent='Tap again to confirm';b.classList.add('confirm');
+ b.dataset.was=b.innerHTML;b.textContent=ask;b.classList.add('confirm');
  setTimeout(()=>{if(b.dataset.was){b.innerHTML=b.dataset.was;delete b.dataset.was;b.classList.remove('confirm')}},3000);
 }
 $('del').onclick=()=>sure($('del'),()=>{
@@ -629,6 +656,9 @@ function autoScroll(on){
  $('pAuto').innerHTML=icon(on?'pause':'auto')+(on?'Pause':'Auto');
  if(!on)return;
  showSpeed();owed=0;then=0;frame=requestAnimationFrame(tick);
+ if(scrollY<10){ // at the top: time to play the first lines before they move
+  restUntil=performance.now()+5000;$('speed').textContent='Starting…';setTimeout(showSpeed,5000);
+ }
 }
 function tick(now){
  if(!scrolling)return;
@@ -666,13 +696,23 @@ function stopPlay(){
 $('play').onclick=()=>startPlay(tab);
 $('playSet').onclick=()=>{pos=0;startPlay('sets')};
 $('tabPlay').onclick=()=>startPlay(curSet()?.items.length?'sets':'songs');
-$('exit').onclick=()=>following()?sure($('exit'),stopPlay):stopPlay(); // leaving a session asks first
-$('pTools').onclick=()=>{document.body.classList.toggle('tools');scrollTo(0,0)};
+$('exit').onclick=()=>sure($('exit'),stopPlay,'Sure?'); // a stray tap must not end Play mode
+$('pTools').onclick=()=>$('pTools').setAttribute('aria-pressed',document.body.classList.toggle('tools'));
 $('pPrev').onclick=()=>step(-1);
 $('pNext').onclick=()=>step(1);
-$('pUp').onclick=()=>(restUntil=performance.now()+800,scrollBy)({top:-innerHeight*.6,behavior:'smooth'});
-$('pDown').onclick=()=>(restUntil=performance.now()+800,scrollBy)({top:innerHeight*.6,behavior:'smooth'});
-addEventListener('keydown',e=>{if(e.key==='Escape')stopPlay()});
+const scrollPage=by=>{restUntil=performance.now()+800;scrollBy({top:by*innerHeight*.6,behavior:'smooth'})};
+$('pUp').onclick=()=>scrollPage(-1);
+$('pDown').onclick=()=>scrollPage(1);
+// Bluetooth page-turn pedals type arrow or page keys: scroll, then change song from the end or the top
+const PEDAL={PageDown:1,ArrowDown:1,ArrowRight:1,PageUp:-1,ArrowUp:-1,ArrowLeft:-1};
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){stopPlay();return}
+ const by=PEDAL[e.key];
+ if(!by||!document.body.classList.contains('play')||document.querySelector('dialog[open]')||e.target.closest('select,input,textarea'))return;
+ e.preventDefault();
+ const edge=by>0?innerHeight+scrollY>=document.documentElement.scrollHeight-2:scrollY<=0;
+ if(!edge)scrollPage(by);else if(!e.repeat)step(by);
+});
 // the Android back button: true means it was used here
 function goBack(){
  for(const d of [$('addPickDlg'),$('addDlg'),$('tuner'),$('keyDlg'),$('sessionDlg'),$('helpDlg'),$('settingsDlg')])if(d.open){d.close();return true}
