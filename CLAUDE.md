@@ -24,7 +24,7 @@ The page guards `window.Android`, so layout and logic work can be tried by servi
 - `android/src/.../MainActivity.java` is a WebView wrapper that serves `web/` from inside the APK and does what a WebView can't: save and share files, print, pick files, handle Back, fetch a song page, allow the microphone, and run band sessions (`Session.java`).
 - `web/index.html` is the application (CSS, markup, JS in one file); `web/docx.js` reads Word files. `pdf.min.js` and `pdf.worker.min.js` are vendored PDF.js. The app must keep working without internet, so don't add CDN dependencies.
 - The page and Java call each other (`window.Android.saveFile`/`print`/`fetchPage`/`discardPhoto`/`deviceName`/`session*`; `goBack()`, `openShared()`, `pageFetched()`, `sessionEvent()`; Java also dispatches `afterprint` when printing ends); keep both sides in step.
-- The scripts are plain `<script>`s sharing one global scope, so a new top-level name must not clash with one in another file (a duplicate `let`/`const`/`function` stops the later file from running at all). Load order is `docx.js`, then `index.html`'s inline script, then `add.js`, `ocr.js`, `tuner.js`, `session.js`, which use the inline script's helpers. `session.js` wraps `render`, so every redraw while leading also broadcasts the set. `chordTokens` is shared by PDF/Word parsing, pasted text and photo import, so check all three after changing it.
+- The scripts are plain `<script>`s sharing one global scope, so a new top-level name must not clash with one in another file (a duplicate `let`/`const`/`function` stops the later file from running at all). Load order is `docx.js`, then `index.html`'s inline script, then `add.js`, `ocr.js`, `tuner.js`, `keyfinder.js`, `session.js`, which use the inline script's helpers. `session.js` wraps `render`, so every redraw while leading also broadcasts the set. `chordTokens` is shared by PDF/Word parsing, pasted text and photo import, so check all three after changing it.
 - `MainActivity.Assets` only knows the MIME types for `.html`, `.js` and `.png`; anything else is served as `text/plain`, so a new `.css`, `.wasm` or `.svg` file needs an entry there.
 - Files are served at `https://appassets.androidplatform.net/`. Changing that origin loses saved libraries, as does a new signing key (`android/signing.keystore`, keep it private).
 
@@ -52,6 +52,10 @@ To try it without a device: serve `web/` over HTTP, open the Add song dialog in 
 ## Tuner
 
 `web/tuner.js` detects pitch (YIN) from the microphone. In `MainActivity`, `Chooser.onPermissionRequest` grants audio capture to the app's own page only.
+
+## Find key
+
+`web/keyfinder.js` adds up the spectral peaks of the microphone sound by pitch class (correcting for tuning away from A440) and correlates the total with the Krumhansl-Kessler profiles of the 24 keys. It only reports; it changes no song. It uses the same microphone permission as the tuner.
 
 ## Band session
 

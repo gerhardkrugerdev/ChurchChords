@@ -84,6 +84,7 @@ body.play #playbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;p
 button,.file{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .item>.name{justify-content:space-between}.card .name{justify-content:flex-start}
 #tabs button{flex-direction:column;gap:2px;font-size:.95rem}
+@media(max-width:500px){#tabs{gap:2px;padding:8px 4px}#tabs button{min-width:0;padding:4px 0;font-size:.8rem;white-space:nowrap}}
 #playbar button{flex-direction:column;gap:2px;font-size:.9rem}#playbar .i{width:1.7em;height:1.7em}
 h1{display:flex;align-items:center;gap:8px}
 dialog{width:min(46rem,96vw);max-height:94%;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}
@@ -106,6 +107,9 @@ body:not(.play) #joined{display:none}body.play #joined:not([hidden])~main #playh
 #tuner{text-align:center}#tuner .acts{justify-content:center}
 #note{font-size:6.5rem;font-weight:700;line-height:1.1}
 #tuneSay{min-height:2.7em;font-size:1.3rem;font-weight:600}
+#keyDlg{text-align:center}#keyDlg .acts{justify-content:center}
+#keyName{font-size:6.5rem;font-weight:700;line-height:1.1}#keySay{min-height:2.7em;font-size:1.3rem;font-weight:600}
+#keyAlso,#keyTime{min-height:1.5em;color:var(--mute)}#keyTime{margin-bottom:12px}
 #meter{position:relative;height:56px;margin:8px 14px 20px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 #meter::before{content:"";position:absolute;top:0;bottom:0;left:45%;width:10%;background:var(--soft);border-left:2px solid var(--head);border-right:2px solid var(--head)}
 #needle{position:absolute;top:-6px;bottom:-6px;width:10px;margin-left:-5px;border-radius:5px;background:var(--chord);transition:left .1s linear}
@@ -145,7 +149,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <div class="edit"><button id="play" class="primary"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg> Play</button></div>
 <div><button id="down" aria-label="Key down"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><select id="key" aria-label="Key"></select><button id="up" aria-label="Key up"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
 <div><select id="capo" aria-label="Capo"></select><button id="best">Easiest</button></div>
-<div><button id="openTuner"><svg class="i" aria-hidden="true"><use href="#i-tuner"/></svg> Tuner</button></div>
+<div><button id="openTuner"><svg class="i" aria-hidden="true"><use href="#i-tuner"/></svg> Tuner</button><button id="openKey"><svg class="i" aria-hidden="true"><use href="#i-music"/></svg> Find key</button></div>
 <div><button id="level">Simple chords</button></div>
 <div><button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Bigger text">A+</button></div>
 <div class="edit"><button id="reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg> Reset</button><button id="del"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg> <span id="delLabel">Remove</span></button></div>
@@ -153,7 +157,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <div id="sheet"></div>
 </section>
 </main>
-<nav id="tabs"><button id="tabSongs"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Songs</button><button id="tabSets"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Set builder</button><button id="tabPlay"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play</button><button id="tabTuner"><svg class="i" aria-hidden="true"><use href="#i-tuner"/></svg>Tuner</button></nav>
+<nav id="tabs"><button id="tabSongs"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Songs</button><button id="tabSets"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Set builder</button><button id="tabPlay"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play</button><button id="tabTuner"><svg class="i" aria-hidden="true"><use href="#i-tuner"/></svg>Tuner</button><button id="tabKey"><svg class="i" aria-hidden="true"><use href="#i-music"/></svg>Find key</button></nav>
 <div id="speedbar"><button id="slower" aria-label="Scroll slower"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="speed"></b><button id="faster" aria-label="Scroll faster"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
 <div id="playbar"><button id="exit"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Exit</button><button id="pPrev"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Previous</button><button id="pUp"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Up</button><button id="pDown"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Down</button><button id="pAuto" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-auto"/></svg>Auto</button><button id="pNext"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg>Next</button><button id="pTools"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg>Key</button></div>
 <div id="toast" role="status"><span id="msg"></span><button id="asSet" hidden>Save as Sunday set</button><button id="closeToast" aria-label="Close message"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -180,7 +184,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <p id="settingsSay">Back up saves a copy of all your songs and sets to Downloads.</p>
 <div class="acts"><button id="backup"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg> Back up</button></div>
 <h3>Help</h3>
-<p id="helpSay">How to add songs, change keys, play sets, tune and follow a leader.</p>
+<p id="helpSay">How to add songs, change keys, play sets, tune, find a key and follow a leader.</p>
 <div class="acts"><button id="helpBtn"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg> How it works</button></div>
 <h3>About</h3>
 <div id="about"><b>Church Chords</b><br><span id="appVersion"></span><br><a href="https://github.com/gerhardkrugerdev/ChurchChords">github.com/gerhardkrugerdev/ChurchChords</a></div>
@@ -199,6 +203,8 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <p>Open a set in Set builder and tap <b>Start session</b> to lead. Band members tap <b>Session</b>, then <b>Join</b>. Everyone follows the leader's song and key; capo, chord level, text size and scrolling stay each member's own.</p>
 <h3>Tuner</h3>
 <p>Allow the microphone, then pluck a string. The app says whether to tighten or loosen. Nothing is recorded or sent anywhere.</p>
+<h3>Find key</h3>
+<p>Tap <b>Find key</b>, allow the microphone, and let it hear the song for 20 to 30 seconds. It is a good guess, not a certainty: check it on your guitar. Tap <b>Start again</b> for the next song.</p>
 <h3>Keeping your songs</h3>
 <p>Tap <b>Back up</b> here now and then; restore with <b>Add</b>, then <b>Import files</b>. Sharing a set works the same way.</p>
 <div class="acts end"><button id="closeHelp" class="primary">Done</button></div>
@@ -209,6 +215,14 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <div id="meter" aria-hidden="true"><div id="needle" hidden></div></div>
 <div id="strings" role="group" aria-label="Strings"></div>
 <div class="acts"><button id="anyNote" aria-pressed="false">Any note</button><button id="tuneRetry" hidden>Try again</button><button id="closeTuner" class="primary">Done</button></div>
+</dialog>
+<dialog id="keyDlg" aria-label="Find key">
+<h3>Find key</h3>
+<div id="keyName"></div>
+<div id="keySay" role="status"></div>
+<div id="keyAlso"></div>
+<div id="keyTime"></div>
+<div class="acts"><button id="keyAgain">Start again</button><button id="keyRetry" hidden>Try again</button><button id="closeKey" class="primary">Done</button></div>
 </dialog>
 <dialog id="sessionDlg" aria-label="Band session">
 <input id="myName" maxlength="24" placeholder="Your name" aria-label="Your name">
@@ -614,7 +628,7 @@ $('pDown').onclick=()=>(restUntil=performance.now()+800,scrollBy)({top:innerHeig
 addEventListener('keydown',e=>{if(e.key==='Escape')stopPlay()});
 // the Android back button: true means it was used here
 function goBack(){
- for(const d of [$('addPickDlg'),$('addDlg'),$('tuner'),$('sessionDlg'),$('helpDlg'),$('settingsDlg')])if(d.open){d.close();return true}
+ for(const d of [$('addPickDlg'),$('addDlg'),$('tuner'),$('keyDlg'),$('sessionDlg'),$('helpDlg'),$('settingsDlg')])if(d.open){d.close();return true}
  if(following()){sessionDialog();return true}
  if(document.body.classList.contains('play')){stopPlay();return true}
  if(detail){detail=false;render();return true}
@@ -773,4 +787,5 @@ render();
 <script src="add.js"></script>
 <script src="ocr.js"></script>
 <script src="tuner.js"></script>
+<script src="keyfinder.js"></script>
 <script src="session.js"></script></body></html>

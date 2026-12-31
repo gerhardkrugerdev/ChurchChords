@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.churchchords.app">
     <!-- used only by "Add song" when you press Get on a link -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- used only while the guitar tuner is open -->
+    <!-- used only while the guitar tuner or Find key is open -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />

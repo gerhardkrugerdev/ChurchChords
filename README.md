@@ -46,6 +46,7 @@ Make sure your church's song licence covers the copies you add.
 | **Set builder** | Make a set for a date, add songs, change their order and key. Keys chosen here belong to that set only. Between two songs it shows the last chord of one and the first chord of the next, marked when they flow. |
 | **Play** | Full-screen chart with large buttons. |
 | **Tuner** | Guitar tuner using the microphone. |
+| **Find key** | Listens to music and says which key it is in. |
 
 ### Changing a song
 
@@ -66,6 +67,14 @@ the original.
 Allow the microphone when asked, then pluck one string. The tuner picks the
 nearest of the six strings and says whether to tighten or loosen it. Tap a
 string to tune only that one, or **Any note** for other tunings. Nothing is
+recorded or sent anywhere.
+
+### Find key
+
+Allow the microphone when asked, then let it hear the song for 20 to 30
+seconds. It shows the most likely key, the next most likely, and whether it is
+fairly sure. It can mistake a key for a close relative (G for Em, or for D), so
+check it on your guitar. Tap **Start again** for the next song. Nothing is
 recorded or sent anywhere.
 
 ## Sharing a set
