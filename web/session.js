@@ -59,7 +59,7 @@ function broadcast(){
  if(!live.members)return;
  const content=JSON.stringify({
   set:{id:set.id,name:set.name,date:set.date,items:set.items.map(i=>({id:i.id,shift:i.shift}))},
-  songs:set.items.map(i=>byId(i.id)).map(s=>({id:s.id,title:s.title,key:s.key,rows:s.rows}))
+  songs:set.items.map(i=>byId(i.id)).map(s=>({id:s.id,title:s.title,key:s.key,rows:s.rows,keyAt:s.keyAt}))
  });
  if(content!==live.sent)radio.sessionSend(JSON.stringify({t:'set',at:live.at,members:live.members,...JSON.parse(content)}));
  else if(live.at!==live.sentAt)radio.sessionSend(JSON.stringify({t:'at',at:live.at}));
@@ -69,7 +69,7 @@ function broadcast(){
 // What a member receives comes from another device, so check it before using it.
 function takeSet(m){
  const list=new Map();
- for(const s of m.songs)if(typeof s?.id==='string'&&typeof s.title==='string'&&num(s.key)>=0&&Array.isArray(s.rows)&&s.rows.every(goodRow))list.set(s.id,{id:s.id,title:s.title,key:s.key,rows:s.rows});
+ for(const s of m.songs)if(typeof s?.id==='string'&&typeof s.title==='string'&&num(s.key)>=0&&Array.isArray(s.rows)&&s.rows.every(goodRow))list.set(s.id,{id:s.id,title:s.title,key:s.key,rows:s.rows,...keyed(s)});
  const set={id:String(m.set.id),name:String(m.set.name),date:String(m.set.date),items:m.set.items.filter(i=>list.has(i?.id)).map(i=>({id:i.id,shift:int(i.shift,11)}))};
  const showing=live.set?.items[live.at]?.id;
  live.set=set;live.songs=list;live.lost=live.joining=false;

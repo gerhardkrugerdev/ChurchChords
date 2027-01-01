@@ -41,6 +41,8 @@ The header skip list in `parse` (`VERWERK`, `LOFPRYSING`, `Musiek:` and so on) a
 
 `web/add.js` turns pasted text into a song (column position = chord position) and reads Ultimate Guitar pages (the `.js-store` `data-content` JSON; its tonality is the key of the written shapes). Stored chords are sounding, so capo songs are moved up and keep `capo`. Fetching goes through `Bridge.fetchPage` in `MainActivity`, which allows only https on that one host; keep it locked to it.
 
+**Edit song** reuses the same dialog (`openSong(song)`): `songText` writes the rows back out as pasted text, so keep it the reverse of `textSong`. Untouched text keeps the original rows. Changing the **Original key** only renames the key; chords are not moved.
+
 ## Photo import (beta)
 
 Shown to users as **Beta** (a pill in the Add song dialog, and in the README and the result note) because Tesseract reads chords poorly; keep that label until the accuracy is better. `web/ocr.js` fills the Add song box from a photo of a chord sheet. Tesseract.js, its three LSTM core builds (the worker picks one by CPU features), the English and Afrikaans models and licences are vendored in `web/ocr/` (16 MB in the repo, about 10 MB in the APK); everything loads from the app, never a CDN. `ocrLines` turns Tesseract's per-letter boxes into the same `{t, xs}` lines as `readLines`; `sheetText` then builds pasted-style text with each chord placed at the index of the letter it sits over, so `textSong` does the rest. Keep OCR repairs the same length as the text they replace, or the x positions go out of step. A new worker is made and terminated for every photo to give its memory back.
@@ -72,5 +74,6 @@ The library lives in `localStorage` under `chords` as `{songs, cur, size, playSi
 - Keep changes to this shape compatible with already saved libraries (the first version had no ids or sets).
 - `settings()` and `goodRow()` filter imported data, so a new field is silently dropped from set files, backups and band sessions until it is added there; check `addToSet`, `storeSong`, `broadcast` and `takeSet` too.
 - Each phone or tablet has its own library. Set files and backups (same JSON format, `importData`) are how data moves.
-- Songs match by title. Re-importing a PDF/Word song replaces its content but keeps its id and sounding key; importing a set file or backup never overwrites an existing song.
+- Songs match by title. Re-importing a PDF/Word song replaces its content but keeps its id and sounding key; importing a set file or backup never overwrites an existing song, except for its key name (below).
+- `keyAt` on a song is when its original key was set by hand. A newer one is taken over on import and in band sessions (`importData`), and a hand-set key survives re-importing the song (`storeSong`). Compare two copies of a song by their chords (`apart`), not their key labels, which may differ.
 - Imported JSON comes from other people: validate it, and render with `textContent` only.

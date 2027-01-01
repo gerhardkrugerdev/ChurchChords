@@ -104,6 +104,7 @@ let scanning=false;
 async function readPhoto(file){
  if(!file||scanning)return;
  scanning=true;
+ const asked=opened;
  const buttons=document.querySelectorAll('#photoCam,#photoPick,#ocrLang');
  buttons.forEach(b=>b.disabled=true);
  note('Getting ready…');
@@ -112,7 +113,7 @@ async function readPhoto(file){
   if(window.Android)Android.discardPhoto(); // the camera's own copy is no longer needed
   const data=await readSheet(blob,$('ocrLang').value,p=>note(`Reading the photo… ${Math.round(p*100)}%`));
   const {title,text,scraps}=sheetText(ocrLines(data));
-  if(!$('addDlg').open)return;
+  if(!$('addDlg').open||asked!==opened)return;
   if(!/[A-Za-z]/.test(text)){note('No text found in that photo. Try again in better light, with the sheet flat and filling the picture.');return}
   $('newText').value=text;
   if(!$('newTitle').value.trim())$('newTitle').value=title;

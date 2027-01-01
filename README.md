@@ -52,6 +52,12 @@ Open a song to change its key, set a capo (**Easiest** picks one for you), show
 **Simple chords**, or make the text bigger or smaller. **Reset** goes back to
 the original.
 
+**Edit song** changes the title, chords and words. If the app shows the wrong
+key, set **Original key** there: the chords stay as they are, and capo and set
+keys are named from it. The corrected key goes along with set files and band
+sessions. Importing the song's file again replaces your changes to its chords
+and words.
+
 ### Play mode
 
 - **Previous** and **Next**, or a swipe left or right, change song.
