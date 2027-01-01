@@ -109,7 +109,7 @@ dialog::backdrop{background:#0008}dialog>input,textarea{width:100%;margin-bottom
 textarea{font:15px/1.35 Consolas,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;white-space:pre;resize:vertical}
 #addNote{margin-bottom:8px;color:var(--mute)}#addPickSay,#settingsSay,#helpSay{margin:0 0 12px;color:var(--mute)}#about{color:var(--mute);margin-bottom:12px}#about b{color:var(--ink);font-size:1.1rem}#about a{color:var(--head);display:inline-block;padding:8px 0}#helpDlg{overflow:auto}#helpDlg h3{margin-top:14px}#helpDlg p{margin:0 0 10px}.end{position:sticky;bottom:-14px;justify-content:flex-end;margin:0;padding:8px 0;background:var(--bg)}
 #updateBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px;padding:8px 12px;border:2px solid var(--head);border-radius:14px;background:var(--card)}#updateSay{flex:1 1 9em;font-weight:600}
-#updateBar[hidden],body.play #updateBar{display:none}#updateStatus{margin:0 0 8px;color:var(--mute)}#updateStatus:empty{display:none}
+#updateBar[hidden],body.play #updateBar{display:none}#updates p{margin:0 0 8px;color:var(--mute)}#updateStatus{margin:0 0 8px;color:var(--mute)}#updateStatus:empty{display:none}
 @media print{#updateBar{display:none}}
 #newPreview{font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;min-height:0}
 /* Add and Edit song fill the screen: heading, then the work, with Cancel and Save always in reach */
@@ -254,7 +254,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <div class="acts"><button id="helpBtn"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg> How it works</button></div>
 <h3>About</h3>
 <div id="about"><b>Church Chords</b><br><span id="appVersion"></span><br><a href="https://github.com/gerhardkrugerdev/ChurchChords">github.com/gerhardkrugerdev/ChurchChords</a></div>
-<div id="updates"><p id="updateStatus" role="status"></p><div class="acts"><button id="updateCheck">Check for updates</button><button id="updateGet" class="primary" hidden>Update</button></div></div>
+<div id="updates"><p>The app looks for a new version once a day.</p><p id="updateStatus" role="status"></p><div class="acts"><button id="updateCheck">Check for updates</button><button id="updateGet" class="primary" hidden>Update</button></div></div>
 <div class="acts end"><button id="closeSettings" class="primary">Done</button></div>
 </dialog>
 <dialog id="helpDlg" aria-label="How it works">
