@@ -47,7 +47,7 @@ import java.nio.charset.StandardCharsets;
 
 /** Shows the web app from the APK, and does the few things a WebView cannot do itself. */
 public class MainActivity extends Activity {
-    // A host reserved for this purpose. Nothing is ever fetched from the network.
+    // A host reserved for this purpose. The page is never fetched from the network.
     private static final String HOST = "appassets.androidplatform.net";
     private static final int PICK_FILES = 1;
     private static final int USE_MIC = 2;
@@ -61,12 +61,15 @@ public class MainActivity extends Activity {
     private PermissionRequest listening; // the tuner, waiting for the microphone to be allowed
     private boolean loaded;
     private Session session; // the band session, once one has been asked for
+    private Updater updater;
     private Runnable wanted; // what to do when Bluetooth has been allowed and switched on
     private String received; // a set file waiting for the page to be ready
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        updater = new Updater(this, event -> runOnUiThread(
+                () -> web.evaluateJavascript("updateEvent(" + event + ")", null)));
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         web = new WebView(this);
@@ -351,6 +354,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         stopSession();
+        updater.close();
         super.onDestroy();
     }
 
@@ -368,6 +372,17 @@ public class MainActivity extends Activity {
             } catch (PackageManager.NameNotFoundException e) {
                 return "";
             }
+        }
+
+        /** Is there a newer release? The page hears back through updateEvent(). */
+        @JavascriptInterface
+        public void updateCheck() {
+            updater.check();
+        }
+
+        @JavascriptInterface
+        public void updateInstall() {
+            runOnUiThread(() -> updater.install());
         }
 
         /** The page has read the photo it was given: take the camera's copy out of the gallery. */
@@ -478,7 +493,7 @@ public class MainActivity extends Activity {
         return null;
     }
 
-    private static byte[] read(InputStream in, int limit) throws IOException {
+    static byte[] read(InputStream in, int limit) throws IOException {
         ByteArrayOutputStream all = new ByteArrayOutputStream();
         byte[] part = new byte[8192];
         for (int n; (n = in.read(part)) > 0 && all.size() < limit; ) all.write(part, 0, n);

@@ -108,6 +108,9 @@ dialog{width:min(46rem,96vw);max-height:94%;padding:14px;border:1px solid var(--
 dialog::backdrop{background:#0008}dialog>input,textarea{width:100%;margin-bottom:8px}
 textarea{font:15px/1.35 Consolas,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;white-space:pre;resize:vertical}
 #addNote{margin-bottom:8px;color:var(--mute)}#addPickSay,#settingsSay,#helpSay{margin:0 0 12px;color:var(--mute)}#about{color:var(--mute);margin-bottom:12px}#about b{color:var(--ink);font-size:1.1rem}#about a{color:var(--head);display:inline-block;padding:8px 0}#helpDlg{overflow:auto}#helpDlg h3{margin-top:14px}#helpDlg p{margin:0 0 10px}.end{position:sticky;bottom:-14px;justify-content:flex-end;margin:0;padding:8px 0;background:var(--bg)}
+#updateBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px;padding:8px 12px;border:2px solid var(--head);border-radius:14px;background:var(--card)}#updateSay{flex:1 1 9em;font-weight:600}
+#updateBar[hidden],body.play #updateBar{display:none}#updateStatus{margin:0 0 8px;color:var(--mute)}#updateStatus:empty{display:none}
+@media print{#updateBar{display:none}}
 #newPreview{font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;min-height:0}
 /* Add and Edit song fill the screen: heading, then the work, with Cancel and Save always in reach */
 #addDlg{width:100%;max-width:none;height:100%;max-height:none;border:0;border-radius:0;padding:10px}
@@ -177,6 +180,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <button id="sessionBtn" hidden><svg class="i" aria-hidden="true"><use href="#i-share"/></svg> <span id="sessionLabel">Session</span></button>
 <button id="addSong"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Add</button>
 <button id="settingsBtn"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg> Settings</button></header>
+<div id="updateBar" role="status" hidden><span id="updateSay"></span><button id="updateNow" class="primary">Update</button><button id="updateLater">Later</button></div>
 <div id="joined" role="status" hidden><svg class="i" aria-hidden="true"><use href="#i-people"/></svg><span id="joinedCount"></span></div>
 <main>
 <section id="libPane" aria-label="Song search">
@@ -250,11 +254,14 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <div class="acts"><button id="helpBtn"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg> How it works</button></div>
 <h3>About</h3>
 <div id="about"><b>Church Chords</b><br><span id="appVersion"></span><br><a href="https://github.com/gerhardkrugerdev/ChurchChords">github.com/gerhardkrugerdev/ChurchChords</a></div>
+<div id="updates"><p id="updateStatus" role="status"></p><div class="acts"><button id="updateCheck">Check for updates</button><button id="updateGet" class="primary" hidden>Update</button></div></div>
 <div class="acts end"><button id="closeSettings" class="primary">Done</button></div>
 </dialog>
 <dialog id="helpDlg" aria-label="How it works">
 <h3>How it works</h3>
 <p>Church Chords works without internet. Each device keeps its own library of songs.</p>
+<h3>Updates</h3>
+<p>When there is internet the app looks for a new version once a day; <b>Check for updates</b> in <b>Settings</b> looks now. Tap <b>Update</b> and Android asks before installing. Your songs and sets are kept.</p>
 <h3>Adding songs</h3>
 <p>Tap <b>Add</b>. <b>Add a song</b> takes chords typed or pasted above the words, an Ultimate Guitar link, or a photo (beta). <b>Import files</b> reads PDF and Word sheets: start each song title with <b>*</b> to keep several songs in one file.</p>
 <h3>Changing a song</h3>
@@ -997,4 +1004,5 @@ render();
 <script src="ocr.js"></script>
 <script src="tuner.js"></script>
 <script src="keyfinder.js"></script>
-<script src="session.js"></script></body></html>
+<script src="session.js"></script>
+<script src="update.js"></script></body></html>

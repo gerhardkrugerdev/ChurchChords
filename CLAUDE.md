@@ -21,10 +21,10 @@ The page guards `window.Android`, so layout and logic work can be tried by servi
 
 ## Architecture
 
-- `android/src/.../MainActivity.java` is a WebView wrapper that serves `web/` from inside the APK and does what a WebView can't: save and share files, print, pick files, handle Back, fetch a song page, allow the microphone, and run band sessions (`Session.java`).
+- `android/src/.../MainActivity.java` is a WebView wrapper that serves `web/` from inside the APK and does what a WebView can't: save and share files, print, pick files, handle Back, fetch a song page, update the app (`Updater.java`), allow the microphone, and run band sessions (`Session.java`).
 - `web/index.html` is the application (CSS, markup, JS in one file); `web/docx.js` reads Word files. `pdf.min.js` and `pdf.worker.min.js` are vendored PDF.js. The app must keep working without internet, so don't add CDN dependencies.
-- The page and Java call each other (`window.Android.saveFile`/`print`/`fetchPage`/`discardPhoto`/`deviceName`/`session*`; `goBack()`, `openShared()`, `pageFetched()`, `sessionEvent()`; Java also dispatches `afterprint` when printing ends); keep both sides in step.
-- The scripts are plain `<script>`s sharing one global scope, so a new top-level name must not clash with one in another file (a duplicate `let`/`const`/`function` stops the later file from running at all). Load order is `docx.js`, `shapes.js` (chord shapes and diagrams, no page access), then `index.html`'s inline script, then `add.js`, `ocr.js`, `tuner.js`, `keyfinder.js`, `session.js`, which use the inline script's helpers. `session.js` wraps `render`, so every redraw while leading also broadcasts the set. `chordTokens` is shared by PDF/Word parsing, pasted text and photo import, so check all three after changing it.
+- The page and Java call each other (`window.Android.saveFile`/`print`/`fetchPage`/`discardPhoto`/`deviceName`/`session*`/`update*`; `goBack()`, `openShared()`, `pageFetched()`, `sessionEvent()`, `updateEvent()`; Java also dispatches `afterprint` when printing ends); keep both sides in step.
+- The scripts are plain `<script>`s sharing one global scope, so a new top-level name must not clash with one in another file (a duplicate `let`/`const`/`function` stops the later file from running at all). Load order is `docx.js`, `shapes.js` (chord shapes and diagrams, no page access), then `index.html`'s inline script, then `add.js`, `ocr.js`, `tuner.js`, `keyfinder.js`, `session.js`, `update.js`, which use the inline script's helpers. `session.js` wraps `render`, so every redraw while leading also broadcasts the set. `chordTokens` is shared by PDF/Word parsing, pasted text and photo import, so check all three after changing it.
 - `MainActivity.Assets` only knows the MIME types for `.html`, `.js` and `.png`; anything else is served as `text/plain`, so a new `.css`, `.wasm` or `.svg` file needs an entry there.
 - Files are served at `https://appassets.androidplatform.net/`. Changing that origin loses saved libraries, as does a new signing key (`android/signing.keystore`, keep it private).
 
@@ -62,6 +62,10 @@ To try it without a device: serve `web/` over HTTP, open the Add song dialog in 
 ## Band session
 
 `web/session.js` holds the logic and `Session.java` the Bluetooth (BLE advertisement with the L2CAP port and leader name, then unpaired L2CAP with length-prefixed JSON, leader to members only). Messages are `{t:'set',set,songs,at}`, `{t:'at',at}` and `{t:'end'}`; page and Java talk through `Android.session*` and `sessionEvent()`. The set carries the leader's key shifts but no capo: each member's capo, chord level and speed are in `mine`, keyed by song title. Members keep a copy of the leader's set through `importData`, which replaces a set with the same id. A session takes at most seven members (`MOST` in `Session.java`). Received data is untrusted. Testing Java changes end to end needs two Android devices.
+
+## Updates
+
+`web/update.js` looks once a day (and from Settings) and `Updater.java` asks the GitHub API for the latest release, downloads `ChurchChords.apk` and installs it with `PackageInstaller`, which always asks the user. It only sees releases tagged `v` plus the version name (`yyyy.MM.dd.xx`), which `android/release.ps1` prints or publishes. The page passes no address: keep the downloads locked to this repository.
 
 ## UI modes
 

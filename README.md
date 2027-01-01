@@ -1,7 +1,8 @@
 # Church Chords
 
 Guitar chord sheets for a church band, on Android tablets and phones. It works
-without internet; only getting a song from a link needs a connection.
+without internet; only getting a song from a link and updating need a
+connection.
 
 ## Install
 
@@ -9,6 +10,14 @@ Download `ChurchChords.apk` from the
 [latest release](https://github.com/gerhardkrugerdev/ChurchChords/releases/latest)
 on your phone or tablet (Android 10 or newer) and open it. You will be asked to
 allow installing from that source. You can also [build it](#build) yourself.
+
+## Updates
+
+When there is internet, the app asks GitHub once a day whether there is a newer
+release; **Settings** → **Check for updates** asks straight away. Tap
+**Update** and Android asks before installing; the first time, you also allow
+Church Chords to install apps. Your songs and sets are kept. Version 1.4 and
+older can't update themselves: install a newer release by hand once.
 
 The screen stays on while the app is open.
 
@@ -153,6 +162,17 @@ The first build creates `android/signing.keystore` and
 `android/signing-password.txt`. Keep both safe and private: updates only install
 over an app signed with the same key. A fresh clone makes a new key, so its APK
 can't update an app built elsewhere.
+
+### Releasing
+
+Installed apps update from the latest GitHub release. It must be tagged `v` plus
+the app's version (such as `v2027.01.01.05`), hold `ChurchChords.apk` and be
+signed with the same key.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File android\release.ps1            # builds and says what to upload
+powershell -ExecutionPolicy Bypass -File android\release.ps1 -Publish   # or releases it with the GitHub CLI
+```
 
 ## Code
 

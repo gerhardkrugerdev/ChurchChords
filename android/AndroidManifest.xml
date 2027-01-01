@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.churchchords.app">
-    <!-- used only by "Add song" when you press Get on a link -->
+    <!-- used by "Add song" when you press Get on a link, and to look for a new version -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- installing a new version of this app, which Android asks about first -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- used only while the guitar tuner or Find key is open -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
