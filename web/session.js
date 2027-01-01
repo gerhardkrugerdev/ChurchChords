@@ -6,6 +6,7 @@ const found=new Map(); // nearby sessions by address
 const myName=()=>$('myName').value.trim()||me||radio.deviceName();
 
 function sessionDialog(){
+ delete $('leave').dataset.was;$('leave').classList.remove('confirm');
  $('myName').value=me||radio.deviceName();
  found.clear();drawSession();
  $('sessionDlg').showModal();
@@ -20,10 +21,10 @@ function drawSession(){
  $('leadStart').disabled=!set?.items.length;
  $('leadStart').textContent=set?.items.length?`Lead “${set.name}”, ${set.date}`:'Add songs to a set to lead a session';
  $('leave').hidden=!live;
- $('leave').textContent=live?.role==='lead'?'End session':'Leave session';
+ if(!$('leave').dataset.was)$('leave').textContent=live?.role==='lead'?'End session':'Leave session';
  $('myName').disabled=!!live;
  if(!live){
-  $('sessionSay').textContent=found.size?'Sessions nearby:':'Looking for sessions nearby…';
+  $('sessionSay').textContent=found.size?'Sessions nearby:':'Looking for sessions nearby… Bluetooth must be on, here and on the leader’s device.';
   for(const [address,s] of found)btn(box,`Join ${s.name}`,()=>join(address,s),'primary');
  }else if(live.role==='lead'){
   $('sessionSay').textContent=live.on?`You are leading. ${live.members} joined.`:'Starting…';
@@ -129,11 +130,12 @@ if(radio){
  $('sessionBtn').onclick=sessionDialog;
  $('startSession').onclick=()=>{if(live)sessionDialog();else if(curSet().items.length)lead();else toast('Add songs to the set first.')};
  $('leadStart').onclick=()=>{lead();drawSession()};
- $('leave').onclick=()=>{
+ // two taps: one slip would end the session for the whole band
+ $('leave').onclick=()=>sure($('leave'),()=>{
   const member=live?.role==='join';
   leaveSession();if(member)stopPlay();
-  $('sessionDlg').close();render();
- };
+  $('sessionDlg').close();
+ });
  $('closeSession').onclick=()=>$('sessionDlg').close();
 
  // after every redraw: show the session, and send the leader's changes

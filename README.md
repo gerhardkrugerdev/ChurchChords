@@ -40,9 +40,9 @@ Make sure your church's song licence covers the copies you add.
 
 | Tab | What it does |
 | --- | --- |
-| **Songs** | Search by title or words. **+ Add** puts a song in the set. |
+| **Songs** | Search by title or words. **Add to set** puts a song in the set. |
 | **Set builder** | Make a set for a date, add songs, change their order and key. Keys chosen here belong to that set only. Between two songs it shows the last chord of one and the first chord of the next, marked when they flow. |
-| **Play** | Full-screen chart with large buttons. |
+| **Play** | Full-screen chart with large buttons: the song open under Songs, or else the set. |
 | **Tuner** | Guitar tuner using the microphone. |
 | **Find key** | Listens to music and says which key it is in. |
 
@@ -55,8 +55,13 @@ the original.
 **Edit song** changes the title, chords and words. If the app shows the wrong
 key, set **Original key** there: the chords stay as they are, and capo and set
 keys are named from it. The corrected key goes along with set files and band
-sessions. Importing the song's file again replaces your changes to its chords
-and words.
+sessions. Importing the song's file again replaces your changes to its chords,
+words and order.
+
+**Order**, in the same screen, moves sections up and down. Tap a section to name
+it, repeat it, remove it, or split it where a new verse starts. A new order
+applies to the song everywhere, including every set it is in. Someone who
+already has the song keeps their own order when they import your set file.
 
 ### Play mode
 
@@ -74,7 +79,7 @@ and words.
   a phone that is the only way, to leave room for the words.
 - **Tools** opens the key, capo, text size, tuner and Find key controls over the
   song. Play mode remembers its own text size.
-- **Exit** asks for a second tap.
+- **Exit** and the Back button ask for a second tap.
 
 ### Tuner
 

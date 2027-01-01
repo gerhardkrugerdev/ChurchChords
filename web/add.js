@@ -1,55 +1,131 @@
 // The "Add song" screen: paste chords, or fill the box from an Ultimate Guitar link, then check and save.
-// The same screen edits a library song: its title, chords, words and original key.
+// The same screen edits a library song: its title, chords, words, original key and section order.
 // Uses the helpers in index.html, which must be loaded first.
 
 const LINK=/https:\/\/tabs\.ultimate-guitar\.com\/\S+/;
+const HEADING=/^((?:pre-?chorus|chorus|verse|bridge|intro|outro|interlude|refrain|tag|ending|instrumental|vers|koor|refrein|brug)\b[^a-z]{0,12}):?$/i;
 
-// Turns typed or pasted text (chords on the line above the words) into a song.
+// A blank line between stanzas is stored as a line with no words and no chords.
+const isBreak=r=>r.sec===undefined&&!r.l&&!r.c.length;
+const tidy=raw=>raw.replace(/[^\t\n]*\t/g,m=>m.slice(0,-1).padEnd(Math.floor((m.length-1)/8+1)*8))
+ .replace(/♯/g,'#').replace(/♭/g,'b').replace(/\s+$/,'');
+
+// Reads typed or pasted lines (chords on the line above the words) into rows, one line at a time.
+// known: chord lines of the song being edited, as written out, with the chords they came from.
+function rowReader(known=new Map()){
+ const rows=[];let pending=null,gap=false,alone=false; // alone: the last row is chords without words
+ const push=r=>{rows.push(r);alone=r.sec===undefined&&!r.l&&r.c.length>0};
+ const flush=()=>{if(pending){push({l:'',c:pending});pending=null}};
+ // a blank line was passed: keep it, unless a heading does its job or it only ends a line of chords
+ const space=words=>{
+  if(gap&&rows.length&&rows[rows.length-1].sec===undefined&&!(words&&alone))push({l:'',c:[]});
+  gap=false;
+ };
+ const reader={
+  rows,key:'',
+  waiting:()=>!!pending,
+  line(raw){
+   const line=tidy(raw),t=line.trim();
+   if(!t){flush();gap=true;return}
+   if(/^[eEBGDA]?\s*\|[-\d|hpbrx\/\\~ ]*$/.test(t))return; // guitar tab, not chords or words
+   const k=t.match(/^Key\s*:\s*([A-G][#b]?)/i);
+   if(k){reader.key||=k[1];return}
+   const head=t.match(/^\[([^\[\]]{1,80})\]$/)||t.match(HEADING);
+   if(head){flush();gap=false;push({sec:head[1]});return}
+   if(known.has(line)){flush();space();pending=known.get(line);return}
+   // repeat marks and "no chord" would otherwise make a chord line look like words
+   const marks=[];
+   const bare=line.replace(/\(?\b(?:x\d+|\d+x|N\.?C\.?)(?!\w)\)?/g,(m,i)=>{marks.push([i,m]);return ' '.repeat(m.length)});
+   const found=chordTokens({t:bare,xs:[...bare].map((c,i)=>i)});
+   if(found){
+    flush();space();if(found.label)push({sec:found.label});
+    pending=[...found.tk.map(c=>[c.x,c.s]),...marks].sort((a,b)=>a[0]-b[0]); // in pasted text the column is the position
+    return;
+   }
+   if(!pending)space(true);
+   push({l:line,c:pending||[]});pending=null;
+  },
+  // a row of the edited song whose lines were not touched goes in exactly as it was
+  keep(r){
+   flush();
+   if(r.sec!==undefined)gap=false;else space(!r.c.length);
+   push(r);
+  },
+  end:()=>{flush();return rows}
+ };
+ return reader;
+}
+const hasChords=rows=>rows.some(r=>r.c&&r.c.some(c=>CH.test(c[1])));
+
+// Turns typed or pasted text into a song.
 // capo: the chords are written as shapes to be played with a capo on that fret.
 function textSong(title,text,key,capo){
- const rows=[];let pending=null,written=key;
- const flush=()=>{if(pending){rows.push({l:'',c:pending});pending=null}};
- for(const raw of text.replace(/\r/g,'').split('\n')){
-  const line=raw.replace(/[^\t\n]*\t/g,m=>m.slice(0,-1).padEnd(Math.floor((m.length-1)/8+1)*8))
-   .replace(/♯/g,'#').replace(/♭/g,'b').replace(/\s+$/,'');
-  const t=line.trim();
-  if(!t){flush();continue}
-  if(/^[eEBGDA]?\s*\|[-\d|hpbrx\/\\~ ]*$/.test(t))continue; // guitar tab, not chords or words
-  const k=t.match(/^Key\s*:\s*([A-G][#b]?)/i);
-  if(k){written||=k[1];continue}
-  const head=t.match(/^\[([^\[\]]{1,80})\]$/)||t.match(/^((?:pre-?chorus|chorus|verse|bridge|intro|outro|interlude|refrain|tag|ending|instrumental)\b[^a-z]{0,12}):?$/i);
-  if(head){flush();rows.push({sec:head[1]});continue}
-  // repeat marks and "no chord" would otherwise make a chord line look like words
-  const bare=line.replace(/\(?\b(?:x\d+|\d+x|N\.?C\.?)(?!\w)\)?/g,m=>' '.repeat(m.length));
-  const found=chordTokens({t:bare,xs:[...bare].map((c,i)=>i)});
-  if(found){
-   flush();if(found.label)rows.push({sec:found.label});
-   pending=found.tk.map(c=>[c.x,c.s]); // in pasted text the column is the position
-  }else{rows.push({l:line,c:pending||[]});pending=null}
- }
- flush();
- const chords=rows.flatMap(r=>r.c||[]).map(c=>c[1]).filter(c=>CH.test(c));
- if(!chords.length)return null;
- written||=chords[0].match(CH)[1];
+ const reader=rowReader();
+ for(const raw of text.replace(/\r/g,'').split('\n'))reader.line(raw);
+ const rows=reader.end();
+ if(!hasChords(rows))return null;
+ const written=key||reader.key||rows.flatMap(r=>r.c||[]).map(c=>c[1]).find(c=>CH.test(c)).match(CH)[1];
  // the library stores sounding chords, so a capo song is moved up and remembers its capo
  const sounds=(num(written)+capo)%12;
  if(capo)for(const r of rows)if(r.c)r.c=r.c.map(([i,c])=>[i,chord(c,capo,sounds,0)]);
  return {title,key:KEYS[sounds],rows,shift:0,capo,level:0};
 }
 
-// A library song written out again as pasted text, the reverse of textSong.
-function songText(song){
+// The lines one row is written out as: a heading, a blank line, or chords above words.
+function rowLines(r){
+ if(r.sec!==undefined)return[`[${r.sec.replace(/\[/g,'(').replace(/\]/g,')')}]`];
+ if(isBreak(r))return[''];
+ let line='';
+ for(const [i,c] of r.c)line=line.padEnd(Math.max(i,line?line.length+1:0))+c;
+ return [line,r.l.replace(/\s+$/,'')].filter(x=>x);
+}
+// A song's rows written out again, each line with the row it came from (-1 for added spacing).
+function songLines(rows){
  const out=[];let alone=false; // the row above was chords without words
- for(const r of song.rows){
-  if(r.sec!==undefined){if(out.length)out.push('');out.push(`[${r.sec.replace(/\[/g,'(').replace(/\]/g,')')}]`);alone=false;continue}
-  if(alone)out.push(''); // or the chords above would be read as this line's
-  let line='';
-  for(const [i,c] of r.c)line=line.padEnd(Math.max(i,line?line.length+1:0))+c;
-  if(line)out.push(line);
-  if(r.l)out.push(r.l);
-  alone=!r.l;
+ const blank=()=>{if(out.length&&out[out.length-1].text)out.push({text:'',row:-1})};
+ rows.forEach((r,row)=>{
+  const words=r.sec===undefined&&!!r.l&&!r.c.length;
+  if(r.sec!==undefined||words&&alone)blank(); // or the chords above would be read as this line's
+  for(const text of rowLines(r))out.push({text,row});
+  alone=r.sec===undefined&&!r.l&&r.c.length>0;
+ });
+ return out;
+}
+// A library song written out again as pasted text, the reverse of textSong.
+const songText=song=>songLines(song.rows).map(x=>x.text).join('\n');
+
+// For each line of a, the line of b it survives as (longest common subsequence), or -1.
+function matchLines(a,b){
+ const n=a.length,m=b.length,len=Array.from({length:n+1},()=>new Array(m+1).fill(0)),at=new Array(n).fill(-1);
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)len[i][j]=a[i]===b[j]?len[i+1][j+1]+1:Math.max(len[i+1][j],len[i][j+1]);
+ for(let i=0,j=0;i<n&&j<m;){
+  if(a[i]===b[j])at[i++]=j++;
+  else if(len[i+1][j]>=len[i][j+1])i++;
+  else j++;
  }
- return out.join('\n');
+ return at;
+}
+// The rows of an edited song. Only the lines that changed are read again, so chord positions,
+// repeat marks and anything else the text cannot show exactly are kept everywhere else.
+function editRows(rows,text){
+ const was=songLines(rows),now=text.replace(/\r/g,'').split('\n').map(tidy);
+ const at=matchLines(was.map(x=>tidy(x.text)),now);
+ const spans=new Map(),known=new Map();
+ was.forEach((x,i)=>{if(x.row>=0){if(!spans.has(x.row))spans.set(x.row,[]);spans.get(x.row).push(i)}});
+ const whole=new Map(); // new line number to the untouched row that starts there
+ for(const [row,lines] of spans){
+  const r=rows[row];
+  if(r.sec===undefined&&r.c.length){const line=tidy(rowLines(r)[0]);if(!known.has(line))known.set(line,r.c)}
+  if(!isBreak(r)&&lines.every((i,k)=>at[i]>=0&&at[i]===at[lines[0]]+k))whole.set(at[lines[0]],{r,size:lines.length});
+ }
+ const reader=rowReader(known);
+ for(let j=0;j<now.length;j++){
+  const same=whole.get(j);
+  // words with no chords of their own take the ones just typed above them
+  if(same&&!(reader.waiting()&&same.r.sec===undefined&&!same.r.c.length)){reader.keep(same.r);j+=same.size-1}
+  else reader.line(now[j]);
+ }
+ return reader.end();
 }
 
 // The song held in an Ultimate Guitar page. The page is only read as data, never run.
@@ -72,14 +148,20 @@ async function fetchPage(url){
  return html;
 }
 
-let editing=null,loaded=''; // the library song being edited, and its text as first shown
+let editing=null,loaded=''; // the library song being edited, and base written out as text
+let base=null; // its rows, including any reordering not yet saved
+let opening=''; // the fields as first shown, to tell whether closing would lose anything
+let past=[],openBlock=-1; // Order view: earlier orders for Undo, and the section that is open
 let picked=false; // the key was chosen by hand
 let opened=0; // counts openings, so a slow link or photo cannot fill in a later one
+
+const editedRows=()=>$('newText').value===loaded?base:editRows(base,$('newText').value);
 function draft(){
  const title=$('newTitle').value.trim(),text=$('newText').value;
- // untouched text keeps the song's rows exactly: writing them out and reading them back may shift a chord
- if(editing&&text===loaded)return {title,key:$('newKey').value,rows:editing.rows,capo:0};
- return textSong(title,text,$('newKey').value,+$('newCapo').value);
+ if(!editing)return textSong(title,text,$('newKey').value,+$('newCapo').value);
+ const rows=editedRows();
+ if(rows!==base&&!hasChords(rows))return null;
+ return {title,key:$('newKey').value,rows,capo:0};
 }
 function preview(){
  const box=$('newPreview'),song=draft(),title=$('newTitle').value.trim();
@@ -88,28 +170,141 @@ function preview(){
  const same=title?songs[sameTitle(title)]:undefined,taken=!!editing&&!!same&&same.id!==editing.id;
  $('saveSong').disabled=!song||!title||taken;
  $('saveLabel').textContent=editing?'Save changes':same?'Replace song in library':'Save song';
- if(editing)note(taken?'Another song already has that title.':'Original key names the key of the chords below, without a capo. Changing it leaves the chords as they are.');
+ // say why Save is greyed out, but not before anything has been typed
+ $('saveWhy').textContent=!(editing||title||$('newText').value.trim())?''
+  :!title?'Enter a title.':!song?'Add at least one chord line.':taken?'Another song already has that title.':'';
 }
 const note=t=>$('addNote').textContent=t;
 
+const fields=()=>JSON.stringify([$('newTitle').value,$('newText').value,$('newKey').value,$('newCapo').value]);
+const unsaved=()=>fields()!==opening||!!editing&&JSON.stringify(base)!==JSON.stringify(editing.rows);
+// Cancel, Escape and the Android back button: changes are only thrown away on a second tap
+function closeAdd(){
+ if(!unsaved()){$('addDlg').close();return}
+ sure($('cancelAdd'),()=>$('addDlg').close(),'Discard changes?');
+}
+
+// Sections, as the Order view moves them: each starts at a heading or after a blank line.
+function blocksOf(rows){
+ const out=[];let open=null;
+ for(const r of rows){
+  if(r.sec!==undefined)out.push(open={sec:r.sec,rows:[]});
+  else if(isBreak(r))open=null;
+  else{if(!open)out.push(open={rows:[]});open.rows.push(r)}
+ }
+ return out;
+}
+const rowsOf=blocks=>blocks.flatMap((b,i)=>[...(b.sec!==undefined?[{sec:b.sec}]:i?[{l:'',c:[]}]:[]),...b.rows]);
+const blockName=b=>b.sec!==undefined?b.sec:'No heading';
+const blockStart=b=>{const r=b.rows.find(r=>r.l.trim())||b.rows[0];return r?r.l.trim()||r.c.map(c=>c[1]).join(' '):'(heading only)'};
+
+function setBase(rows){
+ base=rows;loaded=$('newText').value=songText({rows});
+ $('undoOrder').disabled=!past.length;
+ preview();
+}
+// every button reads the sections afresh, so a name typed just before the tap is not lost
+function arrange(f){
+ const blocks=blocksOf(base);f(blocks);
+ past.push(base);setBase(rowsOf(blocks));drawOrder();
+}
+function drawOrder(){
+ const box=$('blocks'),blocks=blocksOf(base);box.textContent='';
+ blocks.forEach((b,i)=>{
+  const card=el('div','block',box),top=el('div','top',card);
+  const head=btn(top,'',()=>{openBlock=openBlock===i?-1:i;drawOrder()},'section');
+  head.setAttribute('aria-expanded',openBlock===i);
+  const title=el('b','',head,blockName(b));el('small','',head,blockStart(b));
+  const label=(name=blockName(b))=>[...top.children].slice(1).forEach((x,j)=>x.setAttribute('aria-label',`Move ${name} ${j?'down':'up'}`));
+  const move=by=>arrange(all=>{const j=i+by;[all[i],all[j]]=[all[j],all[i]];openBlock=openBlock===i?j:-1});
+  iconBtn(top,'up',()=>move(-1)).disabled=!i;
+  iconBtn(top,'down',()=>move(1)).disabled=i===blocks.length-1;
+  label();
+  if(openBlock!==i)return;
+  const name=el('input','',card);name.value=b.sec||'';name.maxLength=80;
+  name.placeholder='Section name';name.setAttribute('aria-label','Section name');
+  const rename=value=>{
+   const sec=value.replace(/\[/g,'(').replace(/\]/g,')').trim();
+   if(sec===(blocksOf(base)[i].sec||''))return;
+   const all=blocksOf(base);
+   if(sec)all[i].sec=sec;else delete all[i].sec;
+   past.push(base);setBase(rowsOf(all));
+   if(!sec&&!all[i].rows.length){openBlock=-1;drawOrder()}else{title.textContent=blockName(all[i]);label(title.textContent)}
+  };
+  name.onchange=()=>rename(name.value);
+  const names=el('div','acts',card);
+  for(const n of ['Verse','Chorus','Bridge','Intro','Outro'])btn(names,n,()=>{name.value=n;rename(n)});
+  const acts=el('div','acts',card);
+  btn(acts,'Repeat this section',()=>arrange(all=>{all.splice(i+1,0,{...all[i],rows:[...all[i].rows]});openBlock=-1}));
+  btn(acts,'Remove section',()=>arrange(all=>{all.splice(i,1);openBlock=-1}));
+  if(b.rows.length>1){
+   el('p','',card,'To split it, tap the first line of the new section:');
+   b.rows.forEach((r,j)=>{
+    const line=btn(card,r.l.trim()||r.c.map(c=>c[1]).join(' '),()=>arrange(all=>{
+     all.splice(i+1,0,{rows:all[i].rows.splice(j)});openBlock=i+1;
+    }),'line');
+    line.disabled=!j;
+   });
+  }
+ });
+}
+$('undoOrder').onclick=()=>{if(past.length){openBlock=-1;setBase(past.pop());drawOrder()}};
+
+// which part of the screen shows: the words, the section order or (on narrow screens) the preview
+function showPane(pane){
+ if(pane==='order'&&$('newText').value!==loaded){
+  const rows=editedRows();
+  if(!hasChords(rows))return; // the footer says what is missing
+  past=[];setBase(rows);
+ }
+ $('addDlg').dataset.pane=pane;
+ for(const b of $('panes').children)b.setAttribute('aria-pressed',b.dataset.pane===pane);
+ if(pane==='order'){openBlock=-1;drawOrder()}
+ preview(); // chords can only be spaced while the preview is showing
+}
+for(const b of $('panes').children)b.onclick=()=>showPane(b.dataset.pane);
+const wide=matchMedia('(min-width:900px)');
+addEventListener('resize',()=>{
+ if(!$('addDlg').open)return;
+ // a wide screen shows the preview beside the words, so it is not a view of its own there
+ if(wide.matches&&$('addDlg').dataset.pane==='preview')showPane('text');else preview();
+});
+
 // song: the library song to edit, or nothing to add one
 function openSong(song){
- editing=song||null;picked=false;opened++;
- for(const e of $('addDlg').querySelectorAll('.addOnly'))e.hidden=!!song;
- $('addDlg').setAttribute('aria-label',song?'Edit song':'Add song');
+ editing=song||null;picked=false;opened++;past=[];
+ const dlg=$('addDlg'),heading=song?'Edit song':'Add song';
+ for(const e of dlg.querySelectorAll('.addOnly'))e.hidden=!!song;
+ dlg.setAttribute('aria-label',heading);$('addHeading').textContent=heading;
+ dlg.classList.toggle('adding',!song);
+ $('panes').querySelector('[data-pane=order]').hidden=!song;
  [...$('newKey').options].forEach((o,i)=>{if(i)o.text=(song?'Original key: ':'Written in ')+KEYS[i-1];else o.disabled=!!song});
  $('link').value='';$('getLink').disabled=false;$('newCapo').value=0;
  $('newTitle').value=song?song.title:'';$('newText').value=song?songText(song):'';
  $('newKey').value=song?KEYS[num(song.key)]:'';
- loaded=$('newText').value;
- note('');preview();$('addDlg').showModal();
+ base=song?song.rows:null;loaded=$('newText').value;opening=fields();
+ $('undoOrder').disabled=true;
+ const cancel=$('cancelAdd');delete cancel.dataset.was;cancel.textContent='Cancel';cancel.classList.remove('confirm');
+ let say='';
+ if(song){
+  const o=view().opt,key=KEYS[num(song.key)];
+  if(o.shift||o.capo||o.level)say=`These are the original chords, in ${key}, not the key, capo or simple chords you have on screen. `;
+  say+='Chords stay in their column, so check them after changing words. Original key only renames the key; the chords stay as they are.';
+ }
+ note(say);
+ dlg.showModal();
+ showPane('text'); // after showModal, so the preview has a size to lay chords out in
+ $('newText').scrollTop=0;$('paneText').scrollTop=0;
+ dlg.focus(); // not the title, which would bring up the keyboard
 }
 $('addSong').onclick=()=>$('addPickDlg').showModal();
 $('pickAdd').onclick=()=>{$('addPickDlg').close();openSong()};
 $('editSong').onclick=()=>{const v=view();if(v&&!following())openSong(v.song)};
 $('cancelPick').onclick=()=>$('addPickDlg').close();
-$('cancelAdd').onclick=()=>$('addDlg').close();
-for(const id of ['newTitle','newText','newCapo'])$(id).oninput=preview;
+$('cancelAdd').onclick=closeAdd;
+$('addDlg').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeAdd()}});
+for(const id of ['newTitle','newCapo'])$(id).oninput=preview;
+$('newText').oninput=()=>{past=[];$('undoOrder').disabled=true;preview()};
 $('newKey').oninput=()=>{picked=true;preview()};
 $('getLink').onclick=async()=>{
  const url=$('link').value.match(LINK)?.[0];

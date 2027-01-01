@@ -60,7 +60,7 @@ function listen(analyser,buf){
  if(recent.length<3)return;
  const r=reading([...recent].sort((a,b)=>a-b)[recent.length>>1],want),good=Math.abs(r.off)<=5,off=Math.round(r.off);
  $('note').textContent=r.note;
- $('tuneSay').textContent=good?'In tune':off<0?`Too low (${-off}) – tighten`:`Too high (${off}) – loosen`;
+ $('tuneSay').textContent=want==='auto'&&Math.abs(off)>150?'Far from every string – tap the one you are tuning':good?'In tune':off<0?`Too low (${-off}) – tighten`:`Too high (${off}) – loosen`;
  $('needle').hidden=false;$('needle').style.left=50+Math.max(-50,Math.min(50,r.off))+'%';
  $('tuner').classList.toggle('good',good);
  stringButtons.forEach((b,i)=>b.classList.toggle('near',i===r.string));
