@@ -3,6 +3,7 @@
 // Uses the helpers in index.html, which must be loaded first.
 
 const LINK=/https:\/\/tabs\.ultimate-guitar\.com\/\S+/;
+const SAVED=/\.(?:mhtml|mht|html?)$/i; // a web page saved from a browser
 const HEADING=/^((?:pre-?chorus|chorus|verse|bridge|intro|outro|interlude|refrain|tag|ending|instrumental|vers|koor|refrein|brug)\b[^a-z]{0,12}):?$/i;
 
 // A blank line between stanzas is stored as a line with no words and no chords.
@@ -138,6 +139,48 @@ function pageSong(html){
  return {title:data.tab.song_name+(artist?` (${artist})`:''),text,capo,
   // with a capo, the page's key is that of the shapes as written, which is what the box wants
   key:key&&num(key)>=0?KEYS[num(key)]:''};
+}
+
+// A Worship Together song page saved from a browser (that site refuses the app, so Get cannot be
+// used). Chrome saves one as MHTML: the page is its first HTML part. Only ever read as data.
+function savedPage(file){
+ const edge=file.match(/boundary="([^"]+)"/)?.[1];
+ if(!edge||!/^Content-Type:\s*multipart/mi.test(file.slice(0,2000)))return file; // plain HTML
+ for(const part of file.split('--'+edge)){
+  const end=part.search(/\r?\n\r?\n/),head=part.slice(0,end),body=part.slice(end).trim();
+  if(end<0||!/Content-Type:\s*text\/html/i.test(head))continue;
+  if(!/quoted-printable/i.test(head))return body;
+  const bytes=body.replace(/=\r?\n/g,'').replace(/=([0-9A-F]{2})/gi,(m,h)=>String.fromCharCode(parseInt(h,16)));
+  return new TextDecoder().decode(Uint8Array.from(bytes,c=>c.charCodeAt(0)));
+ }
+ return '';
+}
+// The song on such a page, as pasted text. Each line of the chart is a row of chord and word pairs.
+// null when the page has no chart.
+function siteSong(file){
+ const page=new DOMParser().parseFromString(savedPage(file),'text/html'),chart=page.getElementById('chordPro'),out=[];
+ for(const line of chart?.querySelectorAll('.chord-pro-line')||[]){
+  let chords='',words='';
+  for(const part of line.querySelectorAll('.chord-pro-segment')){
+   const c=(part.querySelector('[data-original-chord]')?.dataset.originalChord||'').trim();
+   if(c){
+    if(chords&&words.length<=chords.length)words=words.padEnd(chords.length+1); // keep two chords apart
+    chords=chords.padEnd(words.length)+c;
+   }
+   words+=(part.querySelector('.chord-pro-lyric')?.textContent||'').replace(/\s/g,' ');
+  }
+  words=words.trimEnd();
+  if(!chords&&HEADING.test(words.trim()))out.push('',`[${words.trim()}]`);
+  else{if(chords)out.push(chords);if(words)out.push(words)}
+ }
+ if(!out.length)return null;
+ const key=(chart.dataset.originalKey||'').match(/^[A-G][#b]?/)?.[0];
+ const title=(page.querySelector('h1')?.textContent||'').replace(/\s+/g,' ').trim();
+ return {title,text:out.join('\n').trim(),key:key&&num(key)>=0?KEYS[num(key)]:'',capo:0};
+}
+function fillSong(s){
+ $('newTitle').value=s.title;$('newText').value=s.text;$('newKey').value=s.key;$('newCapo').value=s.capo;
+ preview();note('Check the preview, then save.');
 }
 
 let fetched; // waiting for the Android app to hand back a page
@@ -307,6 +350,9 @@ for(const id of ['newTitle','newCapo'])$(id).oninput=preview;
 $('newText').oninput=()=>{past=[];$('undoOrder').disabled=true;preview()};
 $('newKey').oninput=()=>{picked=true;preview()};
 $('getLink').onclick=async()=>{
+ if(/worshiptogether\.com/i.test($('link').value)){
+  note('Worship Together links cannot be fetched. Open the song in Chrome, use ⋮ and then Download, and add the saved page with Add, then Import files.');return;
+ }
  const url=$('link').value.match(LINK)?.[0];
  if(!url){note('Paste a link that starts with https://tabs.ultimate-guitar.com/');return}
  $('getLink').disabled=true;note('Getting the song…');
@@ -314,8 +360,7 @@ $('getLink').onclick=async()=>{
  try{
   const s=pageSong(await fetchPage(url));
   if(asked!==opened)return;
-  $('newTitle').value=s.title;$('newText').value=s.text;$('newKey').value=s.key;$('newCapo').value=s.capo;
-  preview();note('Check the preview, then save.');
+  fillSong(s);
  }catch(e){console.error(e);if(asked!==opened)return;note('Could not get that song. Check the internet connection and the link, or copy the chords from the page and paste them below.')}
  $('getLink').disabled=false;
 };

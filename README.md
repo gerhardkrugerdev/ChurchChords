@@ -35,6 +35,10 @@ The screen stays on while the app is open.
 the words), paste an Ultimate Guitar link and tap **Get**, or photograph a
 sheet. Check the preview and save.
 
+**From Worship Together.** The site refuses the app, so links to it can't be
+fetched. Open the song in Chrome, tap **⋮** and then **Download**, and in the app
+use **Add** → **Import files** to pick the saved page.
+
 **From a photo (beta).** In **Add a song**, tap **Take photo** (or **Photo from gallery**)
 and choose the language. The app reads the page without internet and puts the
 chords over the words in the box, where you correct it. It makes mistakes, so

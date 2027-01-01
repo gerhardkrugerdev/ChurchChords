@@ -41,6 +41,8 @@ The header skip list in `parse` (`VERWERK`, `LOFPRYSING`, `Musiek:` and so on) a
 
 `web/add.js` turns pasted text into a song (column position = chord position) and reads Ultimate Guitar pages (the `.js-store` `data-content` JSON; its tonality is the key of the written shapes). Stored chords are sounding, so capo songs are moved up and keep `capo`. Fetching goes through `Bridge.fetchPage` in `MainActivity`, which allows only https on that one host; keep it locked to it.
 
+Worship Together refuses anything but the user's own browser (Imperva; it blocks an in-app WebView too), so don't try to fetch it or disguise the app. Instead **Import files** takes a page saved from a browser: `savedPage` unpacks MHTML and `siteSong` reads the chart (`#chordPro`, `.chord-pro-line`/`-segment`, `data-original-chord`).
+
 **Edit song** reuses the same dialog (`openSong(song)`): `songText` writes the rows back out as pasted text, so keep it the reverse of `textSong` (both go through `rowReader`). Saving reads only the changed lines again (`editRows`); every other row is kept exactly. Changing the **Original key** only renames the key; chords are not moved. A blank line between stanzas is a row `{l:'',c:[]}`. The **Order** view moves sections (`blocksOf`: each starts at a heading or after a blank line) by moving the rows themselves, and saves them to the library song, so every set sees the new order. Closing with unsaved changes takes two taps (`closeAdd`).
 
 ## Photo import (beta)

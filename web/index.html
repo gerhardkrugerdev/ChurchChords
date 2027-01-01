@@ -239,7 +239,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 </dialog>
 <dialog id="addPickDlg" aria-label="Add songs">
 <p id="addPickSay">Add one song, or import song sheets, a set or a backup.</p>
-<div class="acts"><button id="pickAdd" class="primary"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Add a song</button><label class="file"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg> Import files<input id="pdf" type="file" accept=".pdf,.docx,.doc,.json" multiple></label></div>
+<div class="acts"><button id="pickAdd" class="primary"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Add a song</button><label class="file"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg> Import files<input id="pdf" type="file" accept=".pdf,.docx,.doc,.json,.mhtml,.mht,.html,.htm" multiple></label></div>
 <div class="acts end"><button id="cancelPick">Cancel</button></div>
 </dialog>
 <dialog id="settingsDlg" aria-label="Settings">
@@ -263,7 +263,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <h3>Updates</h3>
 <p>When there is internet the app looks for a new version once a day; <b>Check for updates</b> in <b>Settings</b> looks now. Tap <b>Update</b> and Android asks before installing. Your songs and sets are kept.</p>
 <h3>Adding songs</h3>
-<p>Tap <b>Add</b>. <b>Add a song</b> takes chords typed or pasted above the words, an Ultimate Guitar link, or a photo (beta). <b>Import files</b> reads PDF and Word sheets: start each song title with <b>*</b> to keep several songs in one file.</p>
+<p>Tap <b>Add</b>. <b>Add a song</b> takes chords typed or pasted above the words, an Ultimate Guitar link, or a photo (beta). <b>Import files</b> reads PDF and Word sheets: start each song title with <b>*</b> to keep several songs in one file. It also reads a Worship Together song page saved from Chrome (open the song, then <b>⋮</b> and <b>Download</b>).</p>
 <h3>Changing a song</h3>
 <p>Open a song and use the key buttons, <b>Capo</b> (<b>Easiest</b> picks one for you), <b>Simple chords</b>, and A−/A+ for text size. <b>Reset</b> goes back to the original.</p>
 <p><b>Edit song</b> changes the title, chords and words, and <b>Order</b> there moves, repeats, splits and names sections; a new order applies wherever the song is used. If the app shows the wrong key, set <b>Original key</b> there: the chords stay as they are, and capo and set keys are named from it. Importing the song's file again replaces your changes to its chords, words and order.</p>
@@ -976,9 +976,15 @@ async function importFiles(files){
  for(const f of files){
   try{
    if(/\.json$/i.test(f.name)){const r=importData(JSON.parse(await f.text()));added+=r.added;setCount+=r.count;kept+=r.kept;continue}
-   const lines=await(/\.docx$/i.test(f.name)?readDocxLines(f):readLines(f));
-   const found=songsFrom(lines,f.name);
-   if(!found.length)failed.push(`${f.name}: no chords found (a scanned page has no text)`);
+   let found;
+   if(SAVED.test(f.name)){
+    const page=siteSong(await f.text()),song=page&&textSong(page.title||f.name.replace(SAVED,''),page.text,page.key,0);
+    found=song?[song]:[];
+    if(!song)failed.push(`${f.name}: no Worship Together chord chart found`);
+   }else{
+    found=songsFrom(await(/\.docx$/i.test(f.name)?readDocxLines(f):readLines(f)),f.name);
+    if(!found.length)failed.push(`${f.name}: no chords found (a scanned page has no text)`);
+   }
    for(const s of found){
     if(storeSong(s))added++;else updated++;
     tab='songs';
@@ -993,9 +999,14 @@ async function importFiles(files){
 }
 $('pdf').onchange=async e=>{
  $('addPickDlg').close();
+ const files=[...e.target.files];e.target.value='';
+ // one saved web page opens in Add song, to be checked before it is saved
+ if(files.length===1&&SAVED.test(files[0].name)){
+  const page=siteSong(await files[0].text());
+  if(page){openSong();fillSong(page);return}
+ }
  say('Reading…');
- await importFiles([...e.target.files]);
- e.target.value='';
+ await importFiles(files);
 };
 render();
 
