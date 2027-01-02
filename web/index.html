@@ -146,14 +146,14 @@ body.play #playbar{gap:6px}#playbar button{font-size:.85rem;padding:4px 2px}#pla
 #print{display:none}
 /* live cues: the leader's button and choices, and the large word everyone sees */
 #cueBtn{position:fixed;right:8px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:5;min-height:64px;min-width:96px;font-size:1.2rem;font-weight:700;background:var(--head);border-color:var(--head);color:var(--card);box-shadow:0 4px 18px #0006}
-#cuePad{position:fixed;right:8px;bottom:calc(164px + env(safe-area-inset-bottom,0px));z-index:7;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(40rem,96vw);max-height:60vh;overflow:auto;padding:10px;background:var(--card);border:2px solid var(--head);border-radius:16px;box-shadow:0 4px 18px #0006}
+#cuePad{position:fixed;right:8px;bottom:calc(164px + env(safe-area-inset-bottom,0px));z-index:7;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(40rem,100% - 16px);max-height:60vh;overflow:auto;padding:10px;background:var(--card);border:2px solid var(--head);border-radius:16px;box-shadow:0 4px 18px #0006}
 #cuePad button{min-width:0;min-height:68px;padding:4px;font-size:1.15rem;font-weight:700}
 /* a strip along the top, where the song's details are, so no chords are hidden; it leaves the beat box clear */
 #cue{position:fixed;top:0;left:0;right:104px;z-index:8;height:56px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;background:#ffd166;color:#12324d;font-size:2.4rem;font-weight:800;box-shadow:0 4px 14px #0006;pointer-events:none}
-body.play.shapes #cueBtn,body.play.shapes #cuePad{right:112px}body.play.scrolling #cueBtn{bottom:calc(176px + env(safe-area-inset-bottom,0px))}body.play.scrolling #cuePad{bottom:calc(248px + env(safe-area-inset-bottom,0px))}
-body:not(.play) :is(#cueBtn,#cuePad,#cue){display:none}
-@media(max-width:500px){#cuePad{grid-template-columns:repeat(3,1fr)}body.play.shapes #cueBtn,body.play.shapes #cuePad{right:8px}#cue{right:92px;font-size:1.8rem}}
-@media(max-height:520px){#cueBtn{bottom:64px;min-height:52px}#cuePad{bottom:124px;grid-template-columns:repeat(6,1fr);width:min(40rem,80vw)}#cuePad button{min-height:52px;font-size:.9rem}body.play.scrolling #cueBtn{bottom:128px}body.play.scrolling #cuePad{bottom:188px}}
+body.play.shapes #cueBtn,body.play.shapes #cuePad{right:112px}body.play.shapes #cuePad{width:min(40rem,100% - 120px)}body.play.scrolling #cueBtn{bottom:calc(176px + env(safe-area-inset-bottom,0px))}body.play.scrolling #cuePad{bottom:calc(248px + env(safe-area-inset-bottom,0px))}
+body:not(.play) :is(#cueBtn,#cuePad,#cue),body.play.tools :is(#cueBtn,#cuePad){display:none}
+@media(max-width:500px){#cuePad{grid-template-columns:repeat(3,minmax(0,1fr))}body.play.shapes #cueBtn,body.play.shapes #cuePad{right:8px}body.play.shapes #cuePad{width:calc(100% - 16px)}#cue{right:92px;font-size:1.8rem}}
+@media(max-height:520px){#cueBtn{bottom:64px;min-height:52px}#cuePad{bottom:124px;grid-template-columns:repeat(6,minmax(0,1fr))}#cuePad button{min-height:52px;font-size:.9rem}body.play.scrolling #cueBtn{bottom:128px}body.play.scrolling #cuePad{bottom:188px}}
 #newBpm{width:7em}
 /* the beat: a dot that flashes on each beat, and a button to tap the tempo into */
 body:not(.play) #beat{display:none}
@@ -172,6 +172,8 @@ body.play:not(.shapes) #beat{width:auto;height:52px;flex-direction:row;gap:8px;p
 body.play:not(.shapes) #beat .count{font-size:2rem;min-width:1ch}
 @media(max-width:500px){body.play:not(.shapes) #beat,body.play #beat{width:84px;height:104px;flex-direction:column;gap:0;padding:2px;font-size:.7rem}body.play #beat .count{font-size:1.8rem}body.play:not(.shapes) #playhead,body.play #playhead{padding-right:92px;min-height:108px;align-content:flex-start}body.play #joined{top:112px;right:8px}}
 body:not(.play) :is(#follow,#timing,#metro){display:none}
+/* a group of Tools buttons wraps rather than running off a narrow screen */
+body.play.tools #bar>div{flex-wrap:wrap;justify-content:center;max-width:100%}
 /* the metronome marker, swinging under the count */
 #beat .swing{display:block;width:72px;height:10px;flex:none;border-radius:5px;background:#8886;padding:0 6px}#beat .swing i{display:block;position:relative;left:50%;width:12px;height:12px;margin:-1px 0 0 -6px;border-radius:50%;background:currentColor}
 #sheet .row.here{background:var(--soft);box-shadow:-6px 0 0 var(--head);border-radius:6px}#sheet .c.now{text-decoration:underline;text-decoration-thickness:4px}
