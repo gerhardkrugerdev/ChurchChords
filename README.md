@@ -20,6 +20,9 @@ asks at any time. Tap
 Church Chords to install apps. Your songs and sets are kept. Version 1.4 and
 older can't update themselves: install a newer release by hand once.
 
+A copy built for Google Play (see [below](#google-play)) leaves all of this out;
+Play updates it.
+
 The screen stays on while the app is open.
 
 ## Adding songs
@@ -119,7 +122,9 @@ then **Import files**.
 Songs they already have are kept as they are. Sending the same set again
 replaces their copy of that set.
 
-**Save as PDF** makes a printable copy of the set, each song on its own page.
+**Save as PDF** makes a printable copy of the set: a list of the songs, then each
+song on its own page. A long song is set in two or three columns with smaller text
+to fit. Preparing it takes a few seconds.
 
 ## Playing together
 
@@ -167,6 +172,25 @@ The first build creates `android/signing.keystore` and
 `android/signing-password.txt`. Keep both safe and private: updates only install
 over an app signed with the same key. A fresh clone makes a new key, so its APK
 can't update an app built elsewhere.
+
+### Google Play
+
+```powershell
+powershell -ExecutionPolicy Bypass -File android\build.ps1 -Play   # writes ChurchChords.aab
+```
+
+This needs two more things in the same tools folder:
+
+| Folder | Contents |
+| --- | --- |
+| `sdk\platforms-android-36\<folder>` | Android 36 platform (`android.jar`) |
+| `sdk\bundletool` | Google's `bundletool` jar |
+
+The Play build targets Android 16 (API 36) and has no self-updater, install
+permission or GitHub link, as Play requires. The first build creates
+`android/upload.keystore` and `android/upload-password.txt`, which sign what you
+upload: keep them safe and private too. If `com.churchchords.app` is not
+available in Play, add `-Package your.new.name`.
 
 ### Releasing
 

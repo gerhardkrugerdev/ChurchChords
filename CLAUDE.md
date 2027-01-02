@@ -13,15 +13,19 @@ There are no tests, linter config, or package manager, and no Gradle. The GitHub
 ```sh
 powershell -ExecutionPolicy Bypass -File android\build.ps1          # writes ChurchChords.apk
 powershell -ExecutionPolicy Bypass -File android\build.ps1 -Debug   # allows DevTools over adb
+powershell -ExecutionPolicy Bypass -File android\build.ps1 -Play    # writes ChurchChords.aab for Google Play
 ```
 
 The build tools (JDK, SDK) live in `%LOCALAPPDATA%\ChurchChords-android-tools` (`jdk`, `sdk`, `cli`); the script expects them there and does not install them. It copies `web/` into the APK's assets, so any change under `web/` or `android/` needs a rebuild. The version code is minutes since 2026-01-01, so each build installs over the previous one as long as it is signed with the same key. The version name is `yyyy.MM.dd.xx`, where `xx` counts the builds made that day (kept in `android/build-count.txt`, git-ignored); Settings → About shows it via `Bridge.appVersion()`. Min SDK is 29 (Android 10).
 
 The page guards `window.Android`, so layout and logic work can be tried by serving `web/` from a local HTTP server (`python -m http.server -d web`, then open `http://localhost:8000`); saving, printing, song-page fetching, Back handling and band sessions only work in the APK.
 
+The Play build (`-Play`) targets API 36, signs with `android/upload.keystore` (git-ignored) and needs `platforms-android-36` and `bundletool` under the tools `sdk` folder. Play forbids self-updating, so it swaps in `android/play/Updater.java` and `android/play/update.js` (do-nothing stand-ins) and strips the install permission, the Updates help and the GitHub link by pattern; the script stops if a pattern no longer matches. Keep the stand-in's methods in step with `Updater.java`.
+
 ## Architecture
 
 - `android/src/.../MainActivity.java` is a WebView wrapper that serves `web/` from inside the APK and does what a WebView can't: save and share files, print, pick files, handle Back, fetch a song page, update the app (`Updater.java`), allow the microphone, and run band sessions (`Session.java`).
+- Back reaches `back()` from a `OnBackInvokedCallback` on Android 13 and later and from `onBackPressed` before that; target 36 (the Play build) never calls the latter on Android 16.
 - `web/index.html` is the application (CSS, markup, JS in one file); `web/docx.js` reads Word files. `pdf.min.js` and `pdf.worker.min.js` are vendored PDF.js. The app must keep working without internet, so don't add CDN dependencies.
 - The page and Java call each other (`window.Android.saveFile`/`print`/`fetchPage`/`discardPhoto`/`deviceName`/`session*`/`update*`; `goBack()`, `openShared()`, `pageFetched()`, `sessionEvent()`, `updateEvent()`; Java also dispatches `afterprint` when printing ends); keep both sides in step.
 - The scripts are plain `<script>`s sharing one global scope, so a new top-level name must not clash with one in another file (a duplicate `let`/`const`/`function` stops the later file from running at all). Load order is `docx.js`, `shapes.js` (chord shapes and diagrams, no page access), then `index.html`'s inline script, then `add.js`, `ocr.js`, `tuner.js`, `keyfinder.js`, `session.js`, `follow.js`, `beat.js`, `timing.js`, `cues.js`, `update.js`, which use the inline script's helpers. `session.js` wraps `render`, so every redraw while leading also broadcasts the set. `chordTokens` is shared by PDF/Word parsing, pasted text and photo import, so check all three after changing it.
@@ -36,6 +40,10 @@ The page guards `window.Android`, so layout and logic work can be tried by servi
 4. `drawSong` (screen and set PDF) splits each lyric into word spans so chords stay above their syllables when lines wrap.
 
 The header skip list in `parse` (`VERWERK`, `LOFPRYSING`, `Musiek:` and so on) and the section words are tuned to the church's own PDF layout, which is partly Afrikaans. Check parser changes against a real song PDF; none is in the repository, but local samples may be in `sets/` (git-ignored, never commit them).
+
+### Save as PDF
+
+`buildPrint` lays each set song out in `#print` 700 units wide, and `fitPrint` picks the largest text, in one to three columns, that fits one page (990 units). Print CSS sizes it in `vw`, so it scales to the paper. Page rules are needed twice: under `#print.measuring` on screen and under `@media print`. The layout is slow on a tablet, so the button is disabled while it runs, and `Bridge.print` ignores a second call while the dialog is opening (it used to crash). Check changes in Android's print preview, not only a desktop browser.
 
 ## Add song
 

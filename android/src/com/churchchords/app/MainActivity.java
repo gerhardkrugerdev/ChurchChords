@@ -33,6 +33,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.window.OnBackInvokedDispatcher;
 
 import org.json.JSONObject;
 
@@ -102,6 +103,11 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Assets());
         web.setWebChromeClient(new Chooser());
         web.loadUrl("https://" + HOST + "/index.html");
+        // Android 13 and later: from target 36 on, Back no longer arrives at onBackPressed
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
+        }
         // not when reopened from the recent apps list, which would import the same file again
         if (state == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
             receive(getIntent());
@@ -536,10 +542,15 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** The Back button leaves Play mode or an open song before it leaves the app. */
+    /** Android 12 and earlier. */
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        back();
+    }
+
+    /** The Back button leaves Play mode or an open song before it leaves the app. */
+    private void back() {
         web.evaluateJavascript("goBack()", handled -> {
             if (!"true".equals(handled)) moveTaskToBack(true);
         });

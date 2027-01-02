@@ -1,6 +1,9 @@
 # The Android signing key. Never publish it.
 android/signing.keystore
 android/signing-password.txt
+# The Play upload key
+android/upload.keystore
+android/upload-password.txt
 
 # Song sheets and exported libraries: licensed words and chords
 sets/
@@ -12,6 +15,7 @@ churchchords-backup*.json
 # Built files
 *.exe
 *.apk
+*.aab
 *.idsig
 *.mp4
 android/build/
