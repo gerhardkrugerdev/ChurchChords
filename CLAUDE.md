@@ -24,7 +24,7 @@ The page guards `window.Android`, so layout and logic work can be tried by servi
 - `android/src/.../MainActivity.java` is a WebView wrapper that serves `web/` from inside the APK and does what a WebView can't: save and share files, print, pick files, handle Back, fetch a song page, update the app (`Updater.java`), allow the microphone, and run band sessions (`Session.java`).
 - `web/index.html` is the application (CSS, markup, JS in one file); `web/docx.js` reads Word files. `pdf.min.js` and `pdf.worker.min.js` are vendored PDF.js. The app must keep working without internet, so don't add CDN dependencies.
 - The page and Java call each other (`window.Android.saveFile`/`print`/`fetchPage`/`discardPhoto`/`deviceName`/`session*`/`update*`; `goBack()`, `openShared()`, `pageFetched()`, `sessionEvent()`, `updateEvent()`; Java also dispatches `afterprint` when printing ends); keep both sides in step.
-- The scripts are plain `<script>`s sharing one global scope, so a new top-level name must not clash with one in another file (a duplicate `let`/`const`/`function` stops the later file from running at all). Load order is `docx.js`, `shapes.js` (chord shapes and diagrams, no page access), then `index.html`'s inline script, then `add.js`, `ocr.js`, `tuner.js`, `keyfinder.js`, `session.js`, `update.js`, which use the inline script's helpers. `session.js` wraps `render`, so every redraw while leading also broadcasts the set. `chordTokens` is shared by PDF/Word parsing, pasted text and photo import, so check all three after changing it.
+- The scripts are plain `<script>`s sharing one global scope, so a new top-level name must not clash with one in another file (a duplicate `let`/`const`/`function` stops the later file from running at all). Load order is `docx.js`, `shapes.js` (chord shapes and diagrams, no page access), then `index.html`'s inline script, then `add.js`, `ocr.js`, `tuner.js`, `keyfinder.js`, `session.js`, `follow.js`, `beat.js`, `timing.js`, `update.js`, which use the inline script's helpers. `session.js` wraps `render`, so every redraw while leading also broadcasts the set. `chordTokens` is shared by PDF/Word parsing, pasted text and photo import, so check all three after changing it.
 - `MainActivity.Assets` only knows the MIME types for `.html`, `.js` and `.png`; anything else is served as `text/plain`, so a new `.css`, `.wasm` or `.svg` file needs an entry there.
 - Files are served at `https://appassets.androidplatform.net/`. Changing that origin loses saved libraries, as does a new signing key (`android/signing.keystore`, keep it private).
 
@@ -61,6 +61,16 @@ To try it without a device: serve `web/` over HTTP, open the Add song dialog in 
 
 `web/keyfinder.js` adds up the spectral peaks of the microphone sound by pitch class (correcting for tuning away from A440) and correlates the total with the Krumhansl-Kessler profiles of the 24 keys. It only reports; it changes no song. It uses the same microphone permission as the tuner.
 
+## Tempo
+
+`web/beat.js` shows a pulsing box in the Play mode strip and saves a tapped tempo (four or more taps). The box counts the bar from `sig` (`SIGS`; in 6/8 and 12/8 the BPM is the main beat). `bpm`/`bpmAt` and `sig`/`sigAt` belong to the library song, not to set items; `timed()` filters them on import and in band sessions, and the newest stamp wins (`retime`) (`bpm` 0 means cleared). A band member reads their own library copy, found by title.
+
+`web/timing.js` (**Beat check (test)**) finds strums in the microphone sound and shows arrows in the beat box by how well they fit the song's `bpm`. It judges tempo and evenness only, not alignment with the flash, because microphone delay is unknown.
+
+## Follow (test)
+
+`web/follow.js` listens in Play mode, moves a highlight through the song's chords and scrolls with it; tapping a line corrects it. It is experimental and reuses `addNotes` from `keyfinder.js`. It and `beat.js` wrap `render`, as `session.js` does.
+
 ## Band session
 
 `web/session.js` holds the logic and `Session.java` the Bluetooth (BLE advertisement with the L2CAP port and leader name, then unpaired L2CAP with length-prefixed JSON, leader to members only). Messages are `{t:'set',set,songs,at}`, `{t:'at',at}` and `{t:'end'}`; page and Java talk through `Android.session*` and `sessionEvent()`. The set carries the leader's key shifts but no capo: each member's capo, chord level and speed are in `mine`, keyed by song title. Members keep a copy of the leader's set through `importData`, which replaces a set with the same id. A session takes at most seven members (`MOST` in `Session.java`). Received data is untrusted. Testing Java changes end to end needs two Android devices.
@@ -75,7 +85,7 @@ Tablet-first and touch operated: keep targets large. `render` redraws everything
 
 ## Persistence and sharing
 
-The library lives in `localStorage` under `chords` as `{songs, cur, size, playSize, sets, tab, setId, pos, mine, me, theme}`; a song is `{id, title, key, rows, shift, capo, level, speed}`, a set is `{id, name, date, items: [{id, shift, capo, level, speed}]}`; `rows` are `{sec}` headings or `{l, c: [[charIndex, chord]]}` lines (both empty for a blank line). `speed` is the per-song auto-scroll speed. `theme` is `''` (follow the device), `light` or `dark`, set in Settings and not part of backups.
+The library lives in `localStorage` under `chords` as `{songs, cur, size, playSize, sets, tab, setId, pos, mine, me, theme}`; a song is `{id, title, key, rows, shift, capo, level, speed}` (plus `keyAt`, `bpm`, `bpmAt`, `sig`, `sigAt` once set by hand), a set is `{id, name, date, items: [{id, shift, capo, level, speed}]}`; `rows` are `{sec}` headings or `{l, c: [[charIndex, chord]]}` lines (both empty for a blank line). `speed` is the per-song auto-scroll speed. `theme` is `''` (follow the device), `light` or `dark`, set in Settings and not part of backups.
 
 - Keep changes to this shape compatible with already saved libraries (the first version had no ids or sets).
 - `settings()` and `goodRow()` filter imported data, so a new field is silently dropped from set files, backups and band sessions until it is added there; check `addToSet`, `storeSong`, `broadcast` and `takeSet` too.

@@ -144,6 +144,28 @@ body.play #playbar{gap:6px}#playbar button{font-size:.85rem;padding:4px 2px}#pla
 @media(max-width:500px){body.play #playbar{gap:3px;padding-left:4px;padding-right:4px}#playbar button{font-size:.72rem;padding:4px 0}#playbar #pDown,#playbar #pNext{flex:1.3}}
 #playbar button[aria-pressed=true]{background:#ffd166;border-color:#ffd166;color:#12324d}
 #print{display:none}
+#newBpm{width:7em}
+/* the beat: a dot that flashes on each beat, and a button to tap the tempo into */
+body:not(.play) #beat{display:none}
+/* top right, above the chord shapes. The whole box flashes on each beat, harder on the first of the bar. */
+#beat{position:fixed;top:4px;right:4px;z-index:3;width:96px;height:132px;flex-direction:column;justify-content:center;gap:0;padding:2px;border-radius:14px;font-size:.9rem;line-height:1.15;user-select:none;touch-action:none;overflow:hidden}
+#beat>*{position:relative}#beat b,#beat small{text-align:center}#beat small{font-weight:700}
+#beat .count{font-size:2.3rem;line-height:1}#beat .count:empty{display:none}
+#beat .flash{position:absolute;inset:0;opacity:0;pointer-events:none}
+/* with a tempo the box pulses green; Beat check adds arrows: up to play faster, down to slow down */
+#beat.going{background:#0b4a23;border-color:#0b4a23;color:#fff}#beat .flash{background:#22c55e}#beat.going b{color:#fff}
+#beat .arrow{font-size:1.7rem;font-weight:700;line-height:1;color:#ffd166}#beat .arrow:empty{display:none}
+#playhead .sig{padding:0 10px;border:2px solid var(--mute);border-radius:99px;color:var(--ink);font-weight:700;font-size:1.2rem;white-space:nowrap}
+body.play.shapes #shapes{top:140px;border-top:1px solid var(--line)}
+/* no shapes column: a low button that fits in the strip at the top and covers no chords */
+body.play:not(.shapes) #beat{width:auto;height:52px;flex-direction:row;gap:8px;padding:2px 12px}body.play:not(.shapes) #playhead{padding-right:19rem}body.play:not(.shapes) #joined{top:60px}
+body.play:not(.shapes) #beat .count{font-size:2rem;min-width:1ch}
+@media(max-width:500px){body.play:not(.shapes) #beat,body.play #beat{width:84px;height:104px;flex-direction:column;gap:0;padding:2px;font-size:.7rem}body.play #beat .count{font-size:1.8rem}body.play:not(.shapes) #playhead,body.play #playhead{padding-right:92px;min-height:108px;align-content:flex-start}body.play #joined{top:112px;right:8px}}
+body:not(.play) :is(#follow,#timing,#metro){display:none}
+/* the metronome marker, swinging under the count */
+#beat .swing{display:block;width:72px;height:10px;flex:none;border-radius:5px;background:#8886;padding:0 6px}#beat .swing i{display:block;position:relative;left:50%;width:12px;height:12px;margin:-1px 0 0 -6px;border-radius:50%;background:currentColor}
+#sheet .row.here{background:var(--soft);box-shadow:-6px 0 0 var(--head);border-radius:6px}#sheet .c.now{text-decoration:underline;text-decoration-thickness:4px}
+#followSay{position:sticky;bottom:92px;width:max-content;max-width:100%;margin:8px auto 0;padding:4px 12px;border-radius:99px;background:var(--nav);color:#fff;font-size:.9rem}
 /* on stage the strip at the top carries the key, so the chart starts with the words */
 body.play #sheet{padding:12px 16px}body.play #sheet h2{font-size:1.2em}body.play #sheet .info{display:none}body.play #sheet .sec{margin:10px 0 4px}
 #playhead .title{display:none}#playhead .what{flex:0 1 auto;max-width:60%}
@@ -209,12 +231,13 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <div class="edit"><button id="play" class="primary"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg> Play</button></div>
 <div><button id="down" aria-label="Key down"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><select id="key" aria-label="Key"></select><button id="up" aria-label="Key up"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
 <div><select id="capo" aria-label="Capo"></select><button id="best">Easiest</button></div>
-<div class="mics"><button id="openTuner"><svg class="i" aria-hidden="true"><use href="#i-tuner"/></svg> Tuner</button><button id="openKey"><svg class="i" aria-hidden="true"><use href="#i-music"/></svg> Find key</button></div>
+<div class="mics"><button id="openTuner"><svg class="i" aria-hidden="true"><use href="#i-tuner"/></svg> Tuner</button><button id="openKey"><svg class="i" aria-hidden="true"><use href="#i-music"/></svg> Find key</button><button id="follow" aria-pressed="false">Follow (test)</button><button id="timing" aria-pressed="false">Beat check (test)</button><button id="metro" aria-pressed="false">Metronome</button></div>
 <div><button id="level">Simple chords</button></div>
 <div><button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Bigger text">A+</button></div>
 <div class="edit"><button id="editSong"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg> Edit song</button><button id="reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg> Reset</button><button id="del"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg> <span id="delLabel">Remove</span></button></div>
 </div>
 <div id="sheet"></div>
+<div id="followSay" role="status" hidden></div>
 </section>
 </main>
 <nav id="tabs"><button id="tabSongs"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Songs</button><button id="tabSets"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Set builder</button><button id="tabPlay"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play</button><button id="tabTuner"><svg class="i" aria-hidden="true"><use href="#i-tuner"/></svg>Tuner</button><button id="tabKey"><svg class="i" aria-hidden="true"><use href="#i-music"/></svg>Find key</button></nav>
@@ -231,7 +254,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <div class="acts addOnly"><span class="beta" title="Reading photos is new and often wrong. Check every line.">Beta</span><label class="file"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg> Take photo<input id="photoCam" type="file" accept="image/*" capture="environment"></label><label class="file"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg> Photo from gallery<input id="photoPick" type="file" accept="image/*"></label><select id="ocrLang" aria-label="Language of the photo"><option value="eng+afr">English + Afrikaans</option><option value="eng">English</option><option value="afr">Afrikaans</option></select></div>
 <input id="newTitle" placeholder="Song title" aria-label="Song title">
 <textarea id="newText" rows="9" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="Or paste here: chords on the line above the words. Put section names in [brackets]." aria-label="Chords and words"></textarea>
-<div class="acts keys"><select id="newKey" aria-label="Key the chords are written in"></select><select id="newCapo" class="addOnly" aria-label="Capo"></select></div>
+<div class="acts keys"><select id="newKey" aria-label="Key the chords are written in"></select><select id="newCapo" class="addOnly" aria-label="Capo"></select><input id="newBpm" type="number" inputmode="numeric" min="30" max="300" placeholder="BPM" aria-label="Beats a minute"><select id="newSig" aria-label="Time signature"></select></div>
 <div id="addNote" role="status"></div>
 </div>
 <div id="paneOrder">
@@ -272,6 +295,7 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <p>Tap <b>Add</b>. <b>Add a song</b> takes chords typed or pasted above the words, an Ultimate Guitar link, or a photo (beta). <b>Import files</b> reads PDF and Word sheets: start each song title with <b>*</b> to keep several songs in one file. It also reads a Worship Together song page saved from Chrome (open the song, then <b>⋮</b> and <b>Download</b>).</p>
 <h3>Changing a song</h3>
 <p>Open a song and use the key buttons, <b>Capo</b> (<b>Easiest</b> picks one for you), <b>Simple chords</b>, and A−/A+ for text size. <b>Reset</b> goes back to the original.</p>
+<p><b>BPM</b>: in Play mode the dot at the top flashes on each beat. Tap it in time, at least four times starting on beat 1, to set or change the tempo. Set the time signature in <b>Edit song</b> so it counts the bar; it is saved to the song. You can also type it in <b>Edit song</b>. <b>Tools</b>, then <b>Beat check</b> listens and shows an arrow in that box: up to play faster, down to slow down, two arrows when well off, and a tick when you are in time. <b>Tools</b>, then <b>Metronome</b> clicks the beat aloud for practice; Beat check is off while it does.</p>
 <p><b>Edit song</b> changes the title, chords and words, and <b>Order</b> there moves, repeats, splits and names sections; a new order applies wherever the song is used. If the app shows the wrong key, set <b>Original key</b> there: the chords stay as they are, and capo and set keys are named from it. Importing the song's file again replaces your changes to its chords, words and order.</p>
 <h3>Playing</h3>
 <p><b>Play set</b> or <b>Play</b> shows the chart full screen. The Play tab opens the song you are viewing under Songs, or else the set. Chord shapes run down the right side: <b>Shapes</b> removes or restores them, and tapping a chord shows its shape. <b>Tools</b> changes key, capo and text size. Previous and Next, or a swipe, change song. <b>Auto</b> scrolls by itself; − and + set the speed, remembered for each song. A Bluetooth page-turn pedal scrolls, then moves on to the next song. <b>Exit</b> and the Back button ask for a second tap.</p>
@@ -916,6 +940,20 @@ const int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max?n:0;
 const settings=o=>({shift:int(o.shift,11),capo:int(o.capo,9),level:int(o.level,1),speed:int(o.speed,20)});
 // keyAt: when a person set the song's original key by hand. The newest choice wins.
 const keyed=s=>Number.isSafeInteger(s.keyAt)&&s.keyAt>0?{keyAt:s.keyAt}:{};
+// Beats a minute, with when a person last set it (0 means it was cleared). Like the key, the newest choice wins.
+const BPM_LOW=30,BPM_HIGH=300;
+const goodBpm=n=>Number.isInteger(n)&&n>=BPM_LOW&&n<=BPM_HIGH?n:0;
+// Time signatures: beats counted in a bar, and the parts each is strummed in. In 6/8 and 12/8 the BPM counts
+// the main beat, of three eighths.
+const SIGS={'4/4':[4,4],'3/4':[3,4],'2/4':[2,4],'6/8':[2,6],'12/8':[4,6]};
+const stamp=t=>Number.isSafeInteger(t)&&t>0;
+const timed=s=>({...stamp(s.bpmAt)?{bpm:goodBpm(s.bpm),bpmAt:s.bpmAt}:{},...stamp(s.sigAt)&&Object.hasOwn(SIGS,s.sig)?{sig:s.sig,sigAt:s.sigAt}:{}});
+// take the tempo and time signature of another copy where they were set more recently
+function retime(mine,s){
+ const t=timed(s);
+ if(t.bpmAt>(mine.bpmAt||0))Object.assign(mine,{bpm:t.bpm,bpmAt:t.bpmAt});
+ if(t.sigAt>(mine.sigAt||0))Object.assign(mine,{sig:t.sig,sigAt:t.sigAt});
+}
 // How many semitones b's chords sit above a's, going by the chords themselves, since two copies of a
 // song may name its key differently. null if too few chords fit for them to be compared.
 function apart(a,b){
@@ -937,9 +975,10 @@ function importData(d){
  for(const s of d.songs){
   if(typeof s?.title!=='string'||num(s.key)<0||!Array.isArray(s.rows)||!s.rows.every(goodRow))continue;
   let mine=songs[sameTitle(s.title)];
-  if(!mine){mine={id:byId(s.id)||typeof s.id!=='string'?uid():s.id,title:s.title,key:s.key,rows:s.rows,...settings(s),...keyed(s)};songs.push(mine);added++}
+  if(!mine){mine={id:byId(s.id)||typeof s.id!=='string'?uid():s.id,title:s.title,key:s.key,rows:s.rows,...settings(s),...keyed(s),...timed(s)};songs.push(mine);added++}
   else if(JSON.stringify(mine.rows)!==JSON.stringify(s.rows))kept++;
   const d=apart(mine,s);
+  retime(mine,s);
   // a corrected key is taken over: my chords stay as they are, only the name of their key changes
   if(d!==null&&keyed(s).keyAt>(mine.keyAt||0)){mine.key=KEYS[(num(s.key)-d+12)%12];mine.keyAt=s.keyAt}
   ids.set(s.id,{id:mine.id,move:d??(num(s.key)-num(mine.key)+12)%12});
@@ -976,7 +1015,7 @@ function storeSong(s){
  // a key set by hand outlasts a new import of the song
  if(old.keyAt&&!s.keyAt&&d!==null)s={...s,key:KEYS[(num(old.key)+d)%12],keyAt:old.keyAt};
  const move=d===null?(num(old.key)-num(s.key)+12)%12:(12-d)%12;
- songs[i]={...s,id:old.id,shift:(old.shift+move)%12,capo:old.capo,level:old.level,speed:old.speed};
+ songs[i]={...timed(old),...s,id:old.id,shift:(old.shift+move)%12,capo:old.capo,level:old.level,speed:old.speed};
  sets.forEach(x=>x.items.forEach(it=>{if(it.id===old.id)it.shift=(it.shift+move)%12}));
  cur=i;return false;
 }
@@ -1026,4 +1065,7 @@ render();
 <script src="tuner.js"></script>
 <script src="keyfinder.js"></script>
 <script src="session.js"></script>
+<script src="follow.js"></script>
+<script src="beat.js"></script>
+<script src="timing.js"></script>
 <script src="update.js"></script></body></html>

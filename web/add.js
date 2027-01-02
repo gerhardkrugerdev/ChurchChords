@@ -211,15 +211,16 @@ function preview(){
  box.textContent='';box.hidden=!song;
  if(song){drawSong({...song,title:title||'(no title yet)'},{shift:0,capo:song.capo,level:0},box);fit(box)}
  const same=title?songs[sameTitle(title)]:undefined,taken=!!editing&&!!same&&same.id!==editing.id;
- $('saveSong').disabled=!song||!title||taken;
+ $('saveSong').disabled=!song||!title||taken||badBpm();
  $('saveLabel').textContent=editing?'Save changes':same?'Replace song in library':'Save song';
  // say why Save is greyed out, but not before anything has been typed
  $('saveWhy').textContent=!(editing||title||$('newText').value.trim())?''
-  :!title?'Enter a title.':!song?'Add at least one chord line.':taken?'Another song already has that title.':'';
+  :!title?'Enter a title.':!song?'Add at least one chord line.':taken?'Another song already has that title.':badBpm()?`BPM must be from ${BPM_LOW} to ${BPM_HIGH}, or empty.`:'';
 }
+const badBpm=()=>!$('newBpm').validity.valid||!!$('newBpm').value&&!goodBpm(+$('newBpm').value);
 const note=t=>$('addNote').textContent=t;
 
-const fields=()=>JSON.stringify([$('newTitle').value,$('newText').value,$('newKey').value,$('newCapo').value]);
+const fields=()=>JSON.stringify([$('newTitle').value,$('newText').value,$('newKey').value,$('newCapo').value,$('newBpm').value,$('newSig').value]);
 const unsaved=()=>fields()!==opening||!!editing&&JSON.stringify(base)!==JSON.stringify(editing.rows);
 // Cancel, Escape and the Android back button: changes are only thrown away on a second tap
 function closeAdd(){
@@ -323,6 +324,8 @@ function openSong(song){
  $('panes').querySelector('[data-pane=order]').hidden=!song;
  [...$('newKey').options].forEach((o,i)=>{if(i)o.text=(song?'Original key: ':'Written in ')+KEYS[i-1];else o.disabled=!!song});
  $('link').value='';$('getLink').disabled=false;$('newCapo').value=0;
+ $('newBpm').value=song?.bpm||'';
+ $('newSig').value=song?.sig||'4/4';
  $('newTitle').value=song?song.title:'';$('newText').value=song?songText(song):'';
  $('newKey').value=song?KEYS[num(song.key)]:'';
  base=song?song.rows:null;loaded=$('newText').value;opening=fields();
@@ -346,7 +349,7 @@ $('editSong').onclick=()=>{const v=view();if(v&&!following())openSong(v.song)};
 $('cancelPick').onclick=()=>$('addPickDlg').close();
 $('cancelAdd').onclick=closeAdd;
 $('addDlg').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeAdd()}});
-for(const id of ['newTitle','newCapo'])$(id).oninput=preview;
+for(const id of ['newTitle','newCapo','newBpm'])$(id).oninput=preview;
 $('newText').oninput=()=>{past=[];$('undoOrder').disabled=true;preview()};
 $('newKey').oninput=()=>{picked=true;preview()};
 $('getLink').onclick=async()=>{
@@ -367,6 +370,10 @@ $('getLink').onclick=async()=>{
 // Saves over the song being edited. Its id and its key, capo and speed settings stay, here and in sets.
 function saveEdit({title,key,rows}){
  const song=byId(editing.id),was=song.title.trim().toLowerCase(),now=title.toLowerCase();
+ const bpm=+$('newBpm').value;
+ if(bpm!==(song.bpm||0))Object.assign(song,{bpm,bpmAt:Date.now()});
+ const sig=$('newSig').value;
+ if(sig!==(song.sig||'4/4'))Object.assign(song,{sig,sigAt:Date.now()});
  if(num(key)!==num(song.key))song.keyAt=Date.now();
  Object.assign(song,{title,key,rows});
  if(was!==now&&mine[was]){mine[now]=mine[was];delete mine[was]} // session settings go by title
@@ -377,10 +384,13 @@ $('saveSong').onclick=()=>{
  const song=draft();if(!song||!song.title)return;
  if(editing){saveEdit(song);return}
  if(picked&&$('newKey').value)song.keyAt=Date.now();
+ if($('newBpm').value)Object.assign(song,{bpm:+$('newBpm').value,bpmAt:Date.now()});
+ if($('newSig').value!=='4/4')Object.assign(song,{sig:$('newSig').value,sigAt:Date.now()});
  const added=storeSong(song);
  $('addDlg').close();
  tab='songs';detail=true;$('search').value='';save();render();
  toast(added?`Saved “${song.title}” to the library.`:`Updated “${song.title}”.`);
 };
+$('newSig').append(...Object.keys(SIGS).map(s=>new Option(s+' time',s)));
 $('newKey').append(new Option('Key: automatic',''),...KEYS.map(k=>new Option('Written in '+k,k)));
 $('newCapo').append(...[...Array(10).keys()].map(i=>new Option(i?'Capo '+i:'No capo',i)));
