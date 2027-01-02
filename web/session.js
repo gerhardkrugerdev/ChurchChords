@@ -83,6 +83,8 @@ function takeSet(m){
 }
 
 function received(m){
+ if(m.t==='beat'){takeBeat(m);return}
+ if(m.t==='cue'){takeCue(m);return}
  if(m.t==='end'){
   leaveSession();stopPlay();$('sessionDlg').close();render();
   toast('The leader ended the session. The set is saved on this device.');return;
