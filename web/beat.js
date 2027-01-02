@@ -102,7 +102,7 @@ $('metro').onclick=()=>{
  metro=new AudioContext();metro.resume();
  origin=performance.now()+200;aim=''; // start on beat 1
  clicker=setInterval(schedule,25);
- $('metro').setAttribute('aria-pressed',true);face();
+ $('metro').setAttribute('aria-pressed',true);face();closeTools();
 };
 $('timing').addEventListener('click',quiet);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')quiet()});

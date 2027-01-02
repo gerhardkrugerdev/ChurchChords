@@ -50,7 +50,7 @@ h3{margin:0 0 8px;font-size:1rem;color:var(--mute)}
 .ctl b{min-width:5.5ch;text-align:center}.ctl .gap{flex:1}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .fields{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}.fields select{grid-column:1}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.bar>div{display:flex;gap:4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.bar>div{display:flex;gap:4px}.bar span{display:flex;gap:4px}.bar .grp{flex-direction:column;max-width:100%}.grp>div{display:flex;flex-wrap:wrap;gap:4px}.grp h4{display:none;margin:0;color:var(--head);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}.bar .last{width:100%}.bar .last #del{margin-left:auto}
 #sheet{font-size:var(--fs,19px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;overflow-x:auto}
 #sheet h2{margin:0;color:var(--head);font-size:1.5em}
 .beta{align-self:center;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--head);font-size:.75em;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
@@ -77,7 +77,7 @@ body.play{padding-bottom:0}
 body.play header,body.play #tabs,body.play #libPane,body.play #setPane,body.play #back,body.play .edit{display:none!important}
 body.play main{display:block;height:auto;max-width:64rem;margin:auto;padding:8px 8px calc(96px + env(safe-area-inset-bottom,0px))}
 body.play #preview{display:block!important;overflow:visible}
-body.play #bar{display:none}body.play.tools #bar{display:flex;justify-content:center;position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;max-height:60vh;overflow:auto;margin:0;padding:10px;background:var(--card);border-top:2px solid var(--head);box-shadow:0 -4px 18px #0006}
+body.play #bar{display:none}body.play.tools #bar{display:flex;column-gap:24px;position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;max-height:60vh;overflow:auto;margin:0;padding:10px;background:var(--card);border-top:2px solid var(--head);box-shadow:0 -4px 18px #0006}
 body.play #sheet{touch-action:pan-y pinch-zoom}
 body.play #playhead{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;position:sticky;top:0;z-index:2;margin:0 0 6px;padding:6px 4px;background:var(--bg);color:var(--mute);font-size:1.05rem}
 #playhead b{color:var(--ink)}
@@ -172,8 +172,9 @@ body.play:not(.shapes) #beat{width:auto;height:52px;flex-direction:row;gap:8px;p
 body.play:not(.shapes) #beat .count{font-size:2rem;min-width:1ch}
 @media(max-width:500px){body.play:not(.shapes) #beat,body.play #beat{width:84px;height:104px;flex-direction:column;gap:0;padding:2px;font-size:.7rem}body.play #beat .count{font-size:1.8rem}body.play:not(.shapes) #playhead,body.play #playhead{padding-right:92px;min-height:108px;align-content:flex-start}body.play #joined{top:112px;right:8px}}
 body:not(.play) :is(#follow,#timing,#metro){display:none}
-/* a group of Tools buttons wraps rather than running off a narrow screen */
-body.play.tools #bar>div{flex-wrap:wrap;justify-content:center;max-width:100%}
+/* Play mode Tools: named groups, left aligned so each stays where the thumb expects it */
+body.play .grp h4{display:block}@media(max-width:500px){body.play.tools #bar>.grp{width:100%}}
+body:not(.play) .tempo{display:none}
 /* the metronome marker, swinging under the count */
 #beat .swing{display:block;width:72px;height:10px;flex:none;border-radius:5px;background:#8886;padding:0 6px}#beat .swing i{display:block;position:relative;left:50%;width:12px;height:12px;margin:-1px 0 0 -6px;border-radius:50%;background:currentColor}
 #sheet .row.here{background:var(--soft);box-shadow:-6px 0 0 var(--head);border-radius:6px}#sheet .c.now{text-decoration:underline;text-decoration-thickness:4px}
@@ -241,12 +242,11 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <div id="playhead"></div>
 <div class="bar" id="bar">
 <div class="edit"><button id="play" class="primary"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg> Play</button></div>
-<div><button id="down" aria-label="Key down"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><select id="key" aria-label="Key"></select><button id="up" aria-label="Key up"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
-<div><select id="capo" aria-label="Capo"></select><button id="best">Easiest</button></div>
-<div class="mics"><button id="openTuner"><svg class="i" aria-hidden="true"><use href="#i-tuner"/></svg> Tuner</button><button id="openKey"><svg class="i" aria-hidden="true"><use href="#i-music"/></svg> Find key</button><button id="follow" aria-pressed="false">Follow (test)</button><button id="timing" aria-pressed="false">Beat check (test)</button><button id="metro" aria-pressed="false">Metronome</button></div>
-<div><button id="level">Simple chords</button></div>
-<div><button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Bigger text">A+</button></div>
-<div class="edit"><button id="editSong"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg> Edit song</button><button id="reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg> Reset</button><button id="del"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg> <span id="delLabel">Remove</span></button></div>
+<div class="grp" role="group" aria-label="Chords"><h4>Chords</h4><div><span><button id="down" aria-label="Key down"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><select id="key" aria-label="Key"></select><button id="up" aria-label="Key up"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span><select id="capo" aria-label="Capo"></select><button id="best">Easiest</button><button id="level">Simple chords</button><button id="reset" class="edit"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg> Reset</button></div></div>
+<div class="grp" role="group" aria-label="Screen"><h4>Screen</h4><div><button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Bigger text">A+</button><button id="follow" aria-pressed="false">Follow (test)</button></div></div>
+<div class="grp tempo" role="group" aria-label="Tempo"><h4>Tempo</h4><div><button id="metro" aria-pressed="false">Metronome</button><button id="timing" aria-pressed="false">Beat check (test)</button></div></div>
+<div class="grp mics" role="group" aria-label="Tune up"><h4>Tune up</h4><div><button id="openTuner"><svg class="i" aria-hidden="true"><use href="#i-tuner"/></svg> Tuner</button><button id="openKey"><svg class="i" aria-hidden="true"><use href="#i-music"/></svg> Find key</button></div></div>
+<div class="edit last"><button id="editSong"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg> Edit song</button><button id="del"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg> <span id="delLabel">Remove</span></button></div>
 </div>
 <div id="sheet"></div>
 <div id="followSay" role="status" hidden></div>

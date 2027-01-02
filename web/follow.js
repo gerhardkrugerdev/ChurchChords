@@ -117,6 +117,7 @@ async function start(){
  autoScroll(false); // the two would fight over the page
  on=true;line=-1;total.fill(0);
  $('follow').setAttribute('aria-pressed',true);
+ closeTools(); // the song should be in view while it follows
  render();
  timer=setInterval(listen,EVERY,analyser,new Float32Array(analyser.frequencyBinCount),new Float32Array(analyser.fftSize));
 }
