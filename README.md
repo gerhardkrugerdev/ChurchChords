@@ -119,7 +119,7 @@ then **Import files**.
 Songs they already have are kept as they are. Sending the same set again
 replaces their copy of that set.
 
-**Save as PDF** makes a printable copy of the set.
+**Save as PDF** makes a printable copy of the set, each song on its own page.
 
 ## Playing together
 

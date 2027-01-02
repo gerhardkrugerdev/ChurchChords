@@ -59,9 +59,9 @@ h3{margin:0 0 8px;font-size:1rem;color:var(--mute)}
 .w{display:inline-flex;white-space:pre}.s{display:flex;flex-direction:column;justify-content:flex-end}
 .c{color:var(--chord);font-weight:700;font-size:1.35em;line-height:1.2;min-height:1.2em;padding-right:.3em}
 /* on screen, chords hang above the words without pushing letters apart; fit() spaces any that would collide */
-#sheet .tight .s,#newPreview .tight .s{position:relative;padding-top:1.65em}#sheet .tight .c,#newPreview .tight .c{position:absolute;top:0;left:0;white-space:nowrap}
-#sheet .tight .s.bare,#newPreview .tight .s.bare{padding-top:0}.bare .c{display:none}
-#sheet .row{padding-left:1em}#sheet .row>.w:first-child{margin-left:-1em}
+#sheet .tight .s,#newPreview .tight .s,#print .tight .s{position:relative;padding-top:1.65em}#sheet .tight .c,#newPreview .tight .c,#print .tight .c{position:absolute;top:0;left:0;white-space:nowrap}
+#sheet .tight .s.bare,#newPreview .tight .s.bare,#print .tight .s.bare{padding-top:0}.bare .c{display:none}
+#sheet .row,#print .row{padding-left:1em}#sheet .row>.w:first-child,#print .row>.w:first-child{margin-left:-1em}
 .sec{font-size:.8em;font-weight:700;color:var(--head);margin:20px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
 .empty{color:var(--mute);padding:12px}
 /* narrow (tablet held upright, phones): one column, a song opens over the list */
@@ -144,6 +144,11 @@ body.play #playbar{gap:6px}#playbar button{font-size:.85rem;padding:4px 2px}#pla
 @media(max-width:500px){body.play #playbar{gap:3px;padding-left:4px;padding-right:4px}#playbar button{font-size:.72rem;padding:4px 0}#playbar #pDown,#playbar #pNext{flex:1.3}}
 #playbar button[aria-pressed=true]{background:#ffd166;border-color:#ffd166;color:#12324d}
 #print{display:none}
+/* Save as PDF: each song is laid out 700 units wide and sized by fitPrint to fit one page */
+#print.measuring{display:block;position:absolute;left:0;top:0;width:700px;visibility:hidden}
+#print .page{display:flow-root;font-size:calc(var(--n)*1px);line-height:1.3}
+#print h2{margin:0 0 .2em;font-size:1.5em}#print .info{margin:.2em 0 .4em}#print .cols{column-gap:1.5em}
+#print .row{margin-bottom:.15em;break-inside:avoid}#print .w,#print .s{min-width:0;max-width:100%}#print .s>span:not(.c){white-space:pre-wrap;overflow-wrap:anywhere}#print .sec{margin:.7em 0 .25em;break-after:avoid}#print .cols>.sec:first-child{margin-top:0}
 /* live cues: the leader's button and choices, and the large word everyone sees */
 #cueBtn{position:fixed;right:8px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:5;min-height:64px;min-width:96px;font-size:1.2rem;font-weight:700;background:var(--head);border-color:var(--head);color:var(--card);box-shadow:0 4px 18px #0006}
 #cuePad{position:fixed;right:8px;bottom:calc(164px + env(safe-area-inset-bottom,0px));z-index:7;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(40rem,100% - 16px);max-height:60vh;overflow:auto;padding:10px;background:var(--card);border:2px solid var(--head);border-radius:16px;box-shadow:0 4px 18px #0006}
@@ -214,7 +219,8 @@ body:not(.play) #joined{display:none}body.play #joined:not([hidden])~main #playh
 header,#tabs,#toast,#speedbar,#shapes,#peek,#libPane,#setPane,#back,.bar,#playbar,#playhead{display:none!important}
 main,body.sets main,body.sets.detail main{display:block;height:auto;padding:0}#preview{display:block!important;overflow:visible}#sheet{border:0;padding:0}
 body.printset main{display:none!important}body.printset #print{display:block}
-#print h2{margin:0 0 4px;font-size:1.5em}.page{break-before:page;font-size:var(--fs,19px)}.row{break-inside:avoid}.sec{break-after:avoid}}
+/* vw is the paper's width here, so the layout scales to any paper; the padding is the page margin */
+.cover,#print .page{width:92vw;margin:0 auto;padding-top:4vw}.cover{font-size:2.5vw}#print .page{break-before:page;font-size:calc(var(--n)*.1314vw);box-decoration-break:clone;-webkit-box-decoration-break:clone}}
 </style></head><body>
 <svg hidden xmlns="http://www.w3.org/2000/svg"><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM12 4v16M5 9h14M5 14h14"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M3 20a6 6 0 0 1 12 0M16 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500A6 6 0 0 1 21 20"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h11M3 12h11M3 18h7"/><circle cx="17" cy="17" r="3"/><path d="M20 17V6l2 2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7M10 11v6m4-6v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.500h4.500"/></symbol><symbol id="i-tuner" viewBox="0 0 24 24"><path d="M8 3v7a4 4 0 0 0 8 0V3M12 14v7"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.5 2.3c-.7.35-1.1 1-1.1 1.8v.3"/><path d="M12 17.2h.01"/></symbol></svg>
 <header><h1><svg class="i" aria-hidden="true"><use href="#i-music"/></svg> <span>Church Chords</span></h1>
@@ -890,21 +896,54 @@ $('sheet').addEventListener('touchend',e=>{
  if(Math.abs(dx)>80&&Math.abs(dx)>2*Math.abs(dy))step(dx<0?1:-1);
 },{passive:true});
 
-// PDF: one overview page, then each song on its own page, through the print dialog.
+// PDF: one overview page, then each song on a page of its own, through the print dialog.
 function buildPrint(set){
- const box=$('print');box.textContent='';box.style.setProperty('--fs',size+'px');
- add('h2','',set.name,box);add('div','info',set.date,box);
- const ol=add('ol','','',box);
+ const box=$('print');box.textContent='';
+ const cover=add('div','cover','',box);
+ add('h2','',set.name,cover);add('div','info',set.date,cover);
+ const ol=add('ol','','',cover);
  set.items.forEach(it=>{const s=byId(it.id);add('li','',`${s.title} (${keyText(s,it)})`,ol)});
- set.items.forEach(it=>drawSong(byId(it.id),it,add('div','page','',box)));
+ box.classList.add('measuring');
+ set.items.forEach(it=>{
+  const page=add('div','page','',box);drawSong(byId(it.id),it,page);
+  const cols=add('div','cols','',page);
+  cols.append(...[...page.children].slice(2,-1)); // everything under the title and key
+  fitPrint(page,cols);
+ });
+ box.classList.remove('measuring');
+}
+// The largest text that fits the song on one page, in up to three columns. A song too long even for
+// small text keeps a readable size in two columns and runs on to another page.
+function fitPrint(page,cols){
+ const moved=()=>page.querySelectorAll('.s[style],.c[style]');
+ const lay=(n,count)=>{
+  moved().forEach(e=>e.removeAttribute('style'));
+  page.style.setProperty('--n',n);cols.style.columnCount=count;fit(page);
+  return page.offsetHeight<=990;
+ };
+ let best;
+ // halving the range keeps the number of layouts small, which matters on a tablet
+ for(const count of [1,2,3])for(let low=best?best[0]+1:11,high=20;low<=high;){
+  const n=(low+high)>>1;
+  if(lay(n,count)){best=[n,count];low=n+1}else high=n-1;
+ }
+ lay(...best||[13,2]);
+ // in em, so the spacing scales with the text on paper
+ moved().forEach(e=>{const px=parseFloat(getComputedStyle(e).fontSize);
+  for(const k of ['left','marginLeft'])if(e.style[k])e.style[k]=parseFloat(e.style[k])/px+'em'});
 }
 $('setPdf').onclick=()=>{
  const set=curSet();if(!set.items.length){toast('Add songs to the set first.');return}
- buildPrint(set);
- const title=document.title;document.title=`${set.date} ${set.name}`; // becomes the PDF file name
- document.body.classList.add('printset');
- addEventListener('afterprint',()=>{document.body.classList.remove('printset');document.title=title},{once:true});
- if(window.Android)Android.print(document.title);else print();
+ // laying out the pages takes a moment: say so first, and take no second tap meanwhile
+ $('setPdf').disabled=true;say('Preparing the PDF…');
+ setTimeout(()=>{
+  buildPrint(set);say('');
+  const title=document.title;document.title=`${set.date} ${set.name}`; // becomes the PDF file name
+  document.body.classList.add('printset');
+  addEventListener('afterprint',()=>{document.body.classList.remove('printset');document.title=title},{once:true});
+  if(window.Android)Android.print(document.title);else print();
+  setTimeout(()=>$('setPdf').disabled=false,2000);
+ },50);
 };
 
 // Set files and backups are the same JSON format.

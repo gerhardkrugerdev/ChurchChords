@@ -460,8 +460,12 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 PrintDocumentAdapter page = web.createPrintDocumentAdapter(title);
                 PrintManager printer = (PrintManager) getSystemService(PRINT_SERVICE);
-                printer.print(title, new Finishing(page), new PrintAttributes.Builder()
-                        .setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
+                try {
+                    printer.print(title, new Finishing(page), new PrintAttributes.Builder()
+                            .setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
+                } catch (IllegalStateException e) {
+                    // a print dialog is already opening
+                }
             });
         }
     }
