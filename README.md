@@ -13,8 +13,9 @@ allow installing from that source. You can also [build it](#build) yourself.
 
 ## Updates
 
-When there is internet, the app asks GitHub once a day whether there is a newer
-release; **Settings** → **Check for updates** asks straight away. Tap
+When there is internet, the app asks GitHub each time it starts whether there is a newer
+release, and offers to update now or later. **Settings** → **Check for updates**
+asks at any time. Tap
 **Update** and Android asks before installing; the first time, you also allow
 Church Chords to install apps. Your songs and sets are kept. Version 1.4 and
 older can't update themselves: install a newer release by hand once.

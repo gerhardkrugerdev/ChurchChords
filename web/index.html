@@ -258,6 +258,11 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <div id="speedbar"><button id="slower" aria-label="Scroll slower"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="speed"></b><button id="faster" aria-label="Scroll faster"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
 <div id="playbar"><button id="exit"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Exit</button><button id="pPrev"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Previous</button><button id="pUp"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Up</button><button id="pDown"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Down</button><button id="pAuto" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-auto"/></svg>Auto</button><button id="pNext"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg>Next</button><button id="pTools"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg>Tools</button><button id="pShapes" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>Shapes</button></div>
 <div id="toast" role="status"><span id="msg"></span><button id="undo" hidden>Undo</button><button id="asSet" hidden>Save as Sunday set</button><button id="closeToast" aria-label="Close message"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+<dialog id="updateDlg" aria-label="Update available">
+<h3>Update available</h3>
+<p id="updateAskSay"></p>
+<div class="acts end"><button id="updateAskLater">Later</button><button id="updateAskNow" class="primary">Update now</button></div>
+</dialog>
 <dialog id="addDlg" aria-label="Add song" tabindex="-1" data-pane="text">
 <div class="dlgHead"><h3 id="addHeading">Add song</h3><div id="panes" role="group" aria-label="View"><button data-pane="text">Words and chords</button><button data-pane="order">Order</button><button data-pane="preview">Preview</button></div></div>
 <div class="dlgBody">
@@ -295,14 +300,14 @@ body.printset main{display:none!important}body.printset #print{display:block}
 <div class="acts"><button id="helpBtn"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg> How it works</button></div>
 <h3>About</h3>
 <div id="about"><b>Church Chords</b><br><span id="appVersion"></span><br><a href="https://github.com/gerhardkrugerdev/ChurchChords">github.com/gerhardkrugerdev/ChurchChords</a></div>
-<div id="updates"><p>The app looks for a new version once a day.</p><p id="updateStatus" role="status"></p><div class="acts"><button id="updateCheck">Check for updates</button><button id="updateGet" class="primary" hidden>Update</button></div></div>
+<div id="updates"><p>The app looks for a new version each time it starts.</p><p id="updateStatus" role="status"></p><div class="acts"><button id="updateCheck">Check for updates</button><button id="updateGet" class="primary" hidden>Update</button></div></div>
 <div class="acts end"><button id="closeSettings" class="primary">Done</button></div>
 </dialog>
 <dialog id="helpDlg" aria-label="How it works">
 <h3>How it works</h3>
 <p>Church Chords works without internet. Each device keeps its own library of songs.</p>
 <h3>Updates</h3>
-<p>When there is internet the app looks for a new version once a day; <b>Check for updates</b> in <b>Settings</b> looks now. Tap <b>Update</b> and Android asks before installing. Your songs and sets are kept.</p>
+<p>When there is internet the app looks for a new version each time it starts, and asks whether to update now or later; <b>Check for updates</b> in <b>Settings</b> looks at any time. Tap <b>Update</b> and Android asks before installing. Your songs and sets are kept.</p>
 <h3>Adding songs</h3>
 <p>Tap <b>Add</b>. <b>Add a song</b> takes chords typed or pasted above the words, an Ultimate Guitar link, or a photo (beta). <b>Import files</b> reads PDF and Word sheets: start each song title with <b>*</b> to keep several songs in one file. It also reads a Worship Together song page saved from Chrome (open the song, then <b>⋮</b> and <b>Download</b>).</p>
 <h3>Changing a song</h3>
@@ -865,7 +870,7 @@ addEventListener('keydown',e=>{
 function goBack(){
  if($('addDlg').open){closeAdd();return true}
  if($('cuePad')?.hidden===false){$('cuePad').hidden=true;return true}
- for(const d of [$('addPickDlg'),$('tuner'),$('keyDlg'),$('sessionDlg'),$('helpDlg'),$('settingsDlg')])if(d.open){d.close();return true}
+ for(const d of [$('updateDlg'),$('addPickDlg'),$('tuner'),$('keyDlg'),$('sessionDlg'),$('helpDlg'),$('settingsDlg')])if(d.open){d.close();return true}
  if(following()){sessionDialog();return true}
  if(document.body.classList.contains('play')){
   if(document.body.classList.contains('tools'))closeTools();else $('exit').click(); // Back asks, as Exit does

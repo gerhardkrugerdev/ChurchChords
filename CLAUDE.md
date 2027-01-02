@@ -77,7 +77,7 @@ To try it without a device: serve `web/` over HTTP, open the Add song dialog in 
 
 ## Updates
 
-`web/update.js` looks once a day (and from Settings) and `Updater.java` asks the GitHub API for the latest release, downloads `ChurchChords.apk` and installs it with `PackageInstaller`, which always asks the user. It only sees releases tagged `v` plus the version name (`yyyy.MM.dd.xx`), which `android/release.ps1` prints or publishes. The page passes no address: keep the downloads locked to this repository.
+`web/update.js` looks every time the app starts (then asks: update now or later), once a day when it comes back, and from Settings, and `Updater.java` asks the GitHub API for the latest release, downloads `ChurchChords.apk` and installs it with `PackageInstaller`, which always asks the user. It only sees releases tagged `v` plus the version name (`yyyy.MM.dd.xx`), which `android/release.ps1` prints or publishes. The page passes no address: keep the downloads locked to this repository.
 
 ## UI modes
 
